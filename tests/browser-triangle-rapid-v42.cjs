@@ -69,7 +69,7 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
      game.cpu.x,game.cpu.y-110);
    if(game.cpu.hitReaction!=="upward"||game.cpu.vy>=-500)
     throw Error("Uppercut failed to launch the opponent");
-   const up=reactions.pose(game.cpu,"upward");
+   const up=artist.pose(game.cpu,atlas,undefined);
    if(!up||up.source!=="reaction-v37"||up.frame.w!==256)
     throw Error("Upward knockback texture not rendered");
    game.cpu.update(1/60,neutral,game.player,game);

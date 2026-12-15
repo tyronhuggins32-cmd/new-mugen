@@ -691,6 +691,8 @@
     guard:Object.freeze([0,3]),
     stagger:Object.freeze([8,15]),
     knockback:Object.freeze([8,12]),
+    // Upward launch needs a valid fallback even before the authored reaction is selected.
+    upward:Object.freeze([8,12]),
     knockdown:Object.freeze([12]),
     charge:Object.freeze([8,9]),
     recovery:Object.freeze([15,0])
