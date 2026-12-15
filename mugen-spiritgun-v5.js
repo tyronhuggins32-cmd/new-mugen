@@ -76,17 +76,16 @@
     ctx.restore();
   }
   function drawWindup(game,ctx,time,options={}) {
-    const duration=options.chargeDuration||.30;
+    const duration=options.gun?.chargeDuration||options.chargeDuration||.30;
     for(const f of [game?.player,game?.cpu]){
       if(!f || f.currentAttack?.()!=="gun")continue;
       const age=f.stateTime;
-      if(age<0 || age>duration+.11)continue;
+      if(age<0 || age>=duration || f.projectileSpawned)continue;
       const progress=clamp(age/duration);
       const x=f.x+(f.facing||1)*(options.muzzleOffsetX??84);
       const y=f.y+(options.muzzleOffsetY??-158);
-      const power=age<duration ? .13+.86*smooth(progress)
-        : (1-clamp((age-duration)/.11))*.7;
-      const radius=8+26*smooth(progress);
+      const power=.12+.70*smooth(progress);
+      const radius=5+17*smooth(progress);
       orb(ctx,x,y,radius,power,Boolean(f.cpu),time);
       if(age>=duration)continue;
       ctx.save();ctx.globalCompositeOperation="lighter";

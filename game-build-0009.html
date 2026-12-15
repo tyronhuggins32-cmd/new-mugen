@@ -1761,7 +1761,7 @@
   <script src="mugen-visuals-v2.js?v=3&noBubble=1"></script>
   <script src="mugen-fluid-v3.js?v=3"></script>
   <script src="mugen-combat-v5.js?v=3&spacing=168&contact=1"></script>
-  <script src="mugen-spiritgun-v5.js?v=1"></script>
+  <script src="mugen-spiritgun-v5.js?v=44"></script>
   <script src="mugen-vfx-v8.js?v=38&clarity=1"></script>
   <script src="mugen-combo-fx-v9.js?v=1"></script>
   <script src="mugen-rooftop-v6.js?v=1"></script>
@@ -1778,7 +1778,7 @@
   <script src="mugen-yusuke-art-v29.js?v=29&preClean=1&unifiedPalette=30&squareFinish=30"></script>
   <script src="mugen-yusuke-palette-v30.js?v=30"></script>
   <script src="mugen-yusuke-reactions-v37.js?v=37"></script>
-  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43"></script>
+  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=44"></script>
   <script src="mugen-shotgun-v4.js?v=1"></script>
   <script src="yusuke-motion.js?v=5"></script>
   <script src="dualsense-controller.js?v=21"></script>
@@ -2829,6 +2829,8 @@
           this.turnTimer = 0;
           this.lastSpiritVolley = null;
           this.punchStep = 0;
+          this.airStep = 0;
+          this.airQueuedInputs = 0;
           this.heavyStep = 0;
           this.heavyWindow = 0;
           this.heavyChainStage = 0;
@@ -2897,6 +2899,11 @@
         }
 
         beginAttack(type, energyAtPress = this.energy) {
+          // Air Square: a separate, finite three-press chain for Yusuke.
+          if (type === "light" && !this.grounded && !this.cpu && attackData.airJab) {
+            if (this.airStep >= 3) return false;
+            type = ["airJab", "airCross", "airFinisher"][this.airStep++];
+          }
           // Triangle: hits 1-3 are three DIFFERENT grounded heavy attacks;
           // the fourth press alone becomes a real uppercut launcher.
           // Respect the combo window and existing input buffer. Spirit Punch
@@ -2952,8 +2959,8 @@
           const punchPitch = { light: 290, cross: 245, body: 184, upper: 150 };
           // Quiet whooshes mark the initial swing; hit impacts sound only
           // after collision so a whiff never produces a false contact cue.
-          if (["light", "cross", "body", "upper", "powerKick", "spiritPunch"].includes(type)) {
-            const charged = type === "upper" || type === "powerKick" || type === "spiritPunch";
+          if (["light", "cross", "body", "upper", "powerKick", "spiritPunch", "airJab", "airCross", "airFinisher"].includes(type)) {
+            const charged = type === "upper" || type === "powerKick" || type === "spiritPunch" || type === "airFinisher";
             if (!window.MugenPlayCombatSfx?.(charged ? "swing-heavy" : "swing",
               charged ? .62 : .46))
               if (!window.MugenSFX) playTone(punchPitch[type] ?? 115, .06);
@@ -2988,6 +2995,10 @@
         update(dt, input, opponent, game) {
           const movement = yusukeCombat.movement;
           const energyAtInput = this.energy;
+          if (this.grounded || this.hitstun > 0) {
+            this.airStep = 0;
+            this.airQueuedInputs = 0;
+          }
           this.punchWindow = Math.max(0, this.punchWindow - dt);
           this.heavyWindow = Math.max(0, this.heavyWindow - dt);
           if (this.heavyWindow <= 0 && this.heavyStep && this.state !== "attack-heavy")
@@ -3040,6 +3051,11 @@
           const attackType = this.currentAttack();
           if (attackType) {
             const attack = attackData[attackType];
+            const airChain = ["airJab", "airCross", "airFinisher"].includes(attackType);
+            const chainingAir = airChain && !this.grounded && this.airStep < 3;
+            if (chainingAir && input.lightPressed) {
+              this.airQueuedInputs = Math.min(3 - this.airStep, this.airQueuedInputs + 1);
+            }
             const chainingHeavy = attackType === "heavy" && !this.cpu && this.grounded;
             // Unlike the single-slot general attack buffer, a Triangle chain
             // needs to remember multiple NEW taps during a single long swing.
@@ -3053,7 +3069,7 @@
               ? "spiritPunch"
               : input.gunPressed ? "gun"
               : input.heavyPressed && !chainingHeavy ? "heavy"
-              : input.lightPressed ? "light" : null;
+              : input.lightPressed && !airChain ? "light" : null;
             if (queuedAttack) {
               this.actionBuffer = queuedAttack;
               this.actionBufferEnergy = energyAtInput;
@@ -3062,6 +3078,15 @@
                 attack.duration - this.stateTime + .07);
             }
             this.vx *= Math.max(0, 1 - dt * movement.attackFriction);
+            if (chainingAir && this.airQueuedInputs > 0 && !this.actionBuffer &&
+                this.stateTime >= attack.activeEnd + .015) {
+              this.airQueuedInputs--;
+              this.setState("idle");
+              if (this.beginAttack("light")) {
+                this.applyPhysics(dt);
+                return;
+              }
+            }
             if (chainingHeavy && this.heavyQueuedInputs > 0 &&
                 this.heavyWindow > 0 &&
                 // The hit must finish before cancelling into the next move.
@@ -3089,6 +3114,7 @@
               game.spawnProjectile(this, attack.projectile);
             }
             if (this.stateTime >= attack.duration) {
+              if (airChain) this.airQueuedInputs = 0;
               const bufferedAttack = this.actionBufferTime > 0 ? this.actionBuffer : null;
               const bufferedEnergy = this.actionBufferEnergy;
               this.setState("idle");
@@ -3289,6 +3315,8 @@
             }
             if (startedAirborne && landingSpeed > 450) window.MugenPlayCombatSfx?.("land", .42);
             this._crossOverActive = false;
+            this.airStep = 0;
+            this.airQueuedInputs = 0;
             if (this.state === "jump") {
               // Keep the final landing sprite visible briefly before idle.
               this.setState(!this.cpu && isThorfinnSelected() &&

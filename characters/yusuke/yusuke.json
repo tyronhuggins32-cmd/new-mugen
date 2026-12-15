@@ -795,6 +795,47 @@
         "launchVelocity": -730,
         "groundedOnly": true,
         "animation": "upper"
+      },
+      "airJab": {
+        "duration": 0.26,
+        "activeStart": 0.067,
+        "activeEnd": 0.15,
+        "damage": 20,
+        "range": 116,
+        "height": 84,
+        "knockback": 65,
+        "hitstun": 0.26,
+        "energyGain": 6,
+        "animation": "light",
+        "airAnimation": "airKick"
+      },
+      "airCross": {
+        "duration": 0.28,
+        "activeStart": 0.075,
+        "activeEnd": 0.17,
+        "damage": 26,
+        "range": 132,
+        "height": 100,
+        "knockback": 80,
+        "hitstun": 0.29,
+        "energyGain": 7,
+        "animation": "cross",
+        "airAnimation": "airKick"
+      },
+      "airFinisher": {
+        "duration": 0.34,
+        "activeStart": 0.095,
+        "activeEnd": 0.23,
+        "damage": 36,
+        "range": 145,
+        "height": 106,
+        "knockback": 385,
+        "hitstun": 0.46,
+        "energyGain": 8,
+        "heavyImpact": true,
+        "launchVelocity": -220,
+        "animation": "heavyKick",
+        "airAnimation": "airKick"
       }
     },
     "projectile": {
@@ -928,6 +969,13 @@
       "description": "Tap Square for jab, cross, body shot and uppercut. The first two presses deal normal damage. On the third consecutive press, the combo meter appears and damage starts multiplying."
     },
     {
+      "id": "air_square_v44",
+      "name": "Three-Hit Aerial Combo",
+      "input": "Air + □ ×3",
+      "type": "normal",
+      "description": "Three distinct airborne attacks with buffered Square inputs. The final kick ends the chain; landing or taking damage re-arms it."
+    },
+    {
       "id": "heavy_triangle_v26",
       "name": "Four-Hit Heavy Chain: Rising Uppercut Finisher",
       "input": "△ / Triangle",
@@ -946,7 +994,7 @@
       "name": "Spirit Gun",
       "input": "○ / L",
       "type": "special",
-      "description": "Concentrates spirit energy in Yusuke's index finger, then releases a fast, compact energy bullet with a separate impact burst."
+      "description": "Circle fires one 26-Spirit projectile after a readable charging sequence. The shot expires at contact or the arena wall, with a short recoil and recovery."
     },
     {
       "id": "spirit_dash",
