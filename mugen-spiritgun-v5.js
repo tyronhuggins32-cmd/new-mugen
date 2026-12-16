@@ -78,7 +78,7 @@
   function drawWindup(game,ctx,time,options={}) {
     const duration=options.gun?.chargeDuration||options.chargeDuration||.30;
     for(const f of [game?.player,game?.cpu]){
-      if(!f || f.currentAttack?.()!=="gun")continue;
+      if(!f || f.currentAttack?.()!=="gun" || root.MugenUserCombatV46?.ready("gun"))continue;
       const age=f.stateTime;
       if(age<0 || age>=duration || f.projectileSpawned)continue;
       const progress=clamp(age/duration);

@@ -37,8 +37,18 @@
     heavyLauncher:{forward:28, reach:130, above:215, height:165},
     spiritPunch:{forward:35, reach:118, above:180, height:115}
   });
+  const CONTACT_V46={light:{forward:30,reach:72,above:171,height:51},cross:{forward:30,reach:77,above:165,height:55},body:{forward:30,reach:75,above:132,height:66}};
+  function liveSpacing(a,b){
+    if(!a?._contactV46&&!b?._contactV46)return MIN_SPACING;
+    return [a,b].some(f=>f?.grounded&&f._contactV46&&CONTACT_V46[f.currentAttack?.()])?118:142;
+  }
   function attackHitbox(f, attack, type) {
     if (!f || !attack || attack.projectile) return null;
+    if(f._contactV46&&f.grounded&&CONTACT_V46[type]){
+      const authored=root.MugenUserCombatV46?.contactBox?.(f,type);if(authored)return authored;
+      const p=CONTACT_V46[type],d=f.facing<0?-1:1;
+      return {x:d>0?f.x+p.forward:f.x-p.forward-p.reach,y:f.y-p.above,width:p.reach,height:p.height};
+    }
     const preset = HITBOXES[type];
     if (!preset) return null;
     const dir = f.facing < 0 ? -1 : 1;
@@ -134,6 +144,7 @@
   function assistPunch(attacker, defender, attack, arena, opts = {}) {
     if (!attacker || !defender || !attack || !arena) return false;
     const kind = attacker.currentAttack?.();
+    if(attacker._contactV46&&CONTACT_V46[kind])return false;
     if (!PUNCHES.has(kind) || attack.projectile || !attacker.grounded ||
         !defender.grounded || (attacker.attackConnected ?? false)) return false;
     const direction = attacker.facing < 0 ? -1 : 1;
@@ -157,6 +168,17 @@
     return true;
   }
 
+  function contactApproach(a,b,attack,arena,dt){
+    const type=a?.currentAttack?.();
+    if(!a?._contactV46||!CONTACT_V46[type]||!a.grounded||!b?.grounded||a.attackConnected||!arena||!attack||a.stateTime>attack.activeEnd)return false;
+    const d=a.facing<0?-1:1,box=attackHitbox(a,attack,type),hurt=b.hurtbox;
+    if(!box||!hurt||box.y>=hurt.y+hurt.height||box.y+box.height<=hurt.y)return false;
+    const gap=(b.x-a.x)*d,tip=d>0?box.x+box.width:box.x;
+    const desired=Math.max(118,(tip-a.x)*d+hurt.width/2-5);
+    if(gap<=desired||gap>desired+46)return false;
+    const move=Math.min(gap-desired,Math.max(0,46-(a._contactTravel||0)),Math.max(0,Number(dt)||0)*350,d>0?arena.right-a.x:a.x-arena.left);
+    if(move<=0)return false;a.x+=d*move;a._contactTravel=(a._contactTravel||0)+move;return true;
+  }
   // Ray-vs-expanded-AABB gives the first collision point on the projectile
   // path, including a shot that crossed the entire defender within one frame.
   // This prevents fast Spirit Gun shots from tunneling through the target.
@@ -193,6 +215,6 @@
 
   root.MugenCombatV5 = Object.freeze({
     MIN_SPACING, CONTACT_ASSIST, hurtbox, attackHitbox, meleeImpact,
-    airCrossOver, separate, assistPunch, sweepCircle, cameraZoom
+    airCrossOver, separate, assistPunch, contactApproach, liveSpacing, sweepCircle, cameraZoom
   });
 })(typeof window === "undefined" ? globalThis : window);

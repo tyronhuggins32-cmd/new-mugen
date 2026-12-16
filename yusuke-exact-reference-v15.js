@@ -870,7 +870,7 @@
       loadV30SpiritPunch();
     if(clip==="upper" && fighter.grounded)loadV28Uppercut();
     if(clip==="gun"||V44_AIR_CLIPS[clip])loadV44();
-    const expanded=v44Pose(clip,progress,fighter)||v39TrianglePose(clip,progress,fighter)||
+    const expanded=root.MugenUserCombatV46?.pose(fighter,clip,progress)||v44Pose(clip,progress,fighter)||v39TrianglePose(clip,progress,fighter)||
       v32SquarePose(clip,progress,fighter)||
       v31TriangleLauncherPose(clip,progress,fighter)||
       v30SpiritPunchPose(clip,progress,fighter)||
@@ -909,21 +909,22 @@
     // All drawing and alpha measurement must use THE SAME cleaned, canonical
     // pixels. Previously dimensions were measured on a raw texture while
     // the player was rendered from a different recolored alpha mask.
-    const art=root.MugenYusukeArtV29?.prepare(image,selected.source)||image;
-    const canonical=root.MugenYusukePaletteV30?.prepare(art)||art;
+    const userArt=selected.source?.startsWith("user-combat-v46-");
+    const art=userArt?image:root.MugenYusukeArtV29?.prepare(image,selected.source)||image;
+    const canonical=userArt?image:root.MugenYusukePaletteV30?.prepare(art)||art;
     const director=root.MugenYusukeAnimationV28;
     const measured=director?.resolve(canonical===image?selected:
       {...selected,image:canonical});
     const continuity=director?.stabilize?.(fighter,selected,measured,time)
       ||measured;
-    const renderScale=continuity?.measured?continuity.scale:scale;
+    const renderScale=userArt?scale:continuity?.measured?continuity.scale:scale;
     const face=fighter.facing<0?-1:1;
     const t=Math.max(0,Number(fighter.stateTime)||0);
     const fwd=(Number(fighter.vx)||0)*face;
     const idle=(clip==="idle");
     // Tiny single-body pivots are applied continuously with the render tick.
     // Do NOT crossfade two full sprites; that makes giant overlapping ghosts.
-    const lunge=attackClips[clip]?
+    const lunge=userArt?0:attackClips[clip]?
       Math.sin(Math.PI*progress)*Math.min(6,Math.max(0,20*progress)):0;
     // V21 cels already contain the head/hip rise of a planted heel-toe gait.
     // Do not add a second synthetic bob that makes the feet skate.
@@ -943,13 +944,13 @@
     const beforeX=Number.isFinite(fighter.prevX)?fighter.prevX:worldX;
     const beforeY=Number.isFinite(fighter.prevY)?fighter.prevY:worldY;
     const dx=beforeX+(worldX-beforeX)*blend+face*lunge+
-      face*(continuity?.horizontalOffset||0);
+      face*(userArt?0:continuity?.horizontalOffset||0);
     // Every V17 cel has a 12px transparent gutter below its foot pivot.
     // Offset once at draw time rather than shifting world physics / hitboxes.
     const legacyOffset=selected.source==="movement-v17"?12*scale:
       ["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?8*scale:0;
     const dy=beforeY+(worldY-beforeY)*blend+bob+
-      (continuity?.measured?continuity.footOffset:legacyOffset);
+      (userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
     ctx.save();
     ctx.translate(dx,dy);
     ctx.scale(face,1);

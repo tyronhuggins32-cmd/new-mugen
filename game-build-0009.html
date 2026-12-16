@@ -1760,9 +1760,10 @@
   <script src="mugen-cinematics.js?v=1"></script>
   <script src="mugen-visuals-v2.js?v=3&noBubble=1"></script>
   <script src="mugen-fluid-v3.js?v=3"></script>
-  <script src="mugen-combat-v5.js?v=3&spacing=168&contact=1"></script>
-  <script src="mugen-spiritgun-v5.js?v=44"></script>
-  <script src="mugen-vfx-v8.js?v=38&clarity=1"></script>
+  <script src="mugen-user-combat-v46.js?v=46"></script>
+  <script src="mugen-combat-v5.js?v=46&spacing=142&contact=46"></script>
+  <script src="mugen-spiritgun-v5.js?v=46"></script>
+  <script src="mugen-vfx-v8.js?v=46&clarity=1"></script>
   <script src="mugen-combo-fx-v9.js?v=1"></script>
   <script src="mugen-rooftop-v6.js?v=1"></script>
   <script src="mugen-cinematic-fx-v6.js?v=1"></script>
@@ -1778,7 +1779,7 @@
   <script src="mugen-yusuke-art-v29.js?v=29&preClean=1&unifiedPalette=30&squareFinish=30"></script>
   <script src="mugen-yusuke-palette-v30.js?v=30"></script>
   <script src="mugen-yusuke-reactions-v37.js?v=37"></script>
-  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=45"></script>
+  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=45&contactV46=1"></script>
   <script src="mugen-shotgun-v4.js?v=1"></script>
   <script src="yusuke-motion.js?v=5"></script>
   <script src="dualsense-controller.js?v=21"></script>
@@ -2309,7 +2310,7 @@
             // Eagerly decode every combat-critical look before the character
             // select becomes playable. This prevents an idle/legacy cel from
             // suddenly changing into a different atlas during the first move.
-            await window.MugenExactYusuke.preloadForMatch();
+            await Promise.all([window.MugenExactYusuke.preloadForMatch(),window.MugenUserCombatV46?.preload()]);
           } catch (error) {
             exactYusukeAtlas = null;
             console.warn("Uploaded reference artwork could not load; original art fallback remains.",error);
@@ -2795,6 +2796,9 @@
           this.prevY = arena.floor;
           this.facing = facing;
           this.cpu = cpu;
+          this._contactV46 = Boolean(window.MugenUserCombatV46 && !isThorfinnSelected());
+          this._contactTravel = 0;
+          this.squareQueuedInputs = 0;
           this.palette = palette;
           this.width = body?.width || (cpu ? 76 : 84);
           this.height = body?.height || (cpu ? 178 : 194);
@@ -2882,6 +2886,7 @@
         }
 
         resetCombo() {
+          this.squareQueuedInputs = 0;
           this.punchStep = 0;
           this.squarePresses = 0;
           this.punchWindow = 0;
@@ -2941,6 +2946,7 @@
             }
           } else if (type !== "light") {
             // Special attacks do not extend a Square input chain.
+            this.squareQueuedInputs = 0;
             this.punchStep = 0;
             this.squarePresses = 0;
             this.punchWindow = 0;
@@ -2952,6 +2958,7 @@
           this.state = `attack-${type}`;
           this.stateTime = 0;
           this.attackConnected = false;
+          this._contactTravel = 0;
           this.projectileSpawned = false;
           this.actionBuffer = null;
           this.actionBufferTime = 0;
@@ -3056,6 +3063,8 @@
             if (chainingAir && input.lightPressed) {
               this.airQueuedInputs = Math.min(3 - this.airStep, this.airQueuedInputs + 1);
             }
+            const chainingSquare = this._contactV46 && !this.cpu && this.grounded && ["light","cross","body"].includes(attackType);
+            if (chainingSquare && input.lightPressed) this.squareQueuedInputs = Math.min(4-this.punchStep,this.squareQueuedInputs+1);
             const chainingHeavy = attackType === "heavy" && !this.cpu && this.grounded;
             // Unlike the single-slot general attack buffer, a Triangle chain
             // needs to remember multiple NEW taps during a single long swing.
@@ -3069,7 +3078,7 @@
               ? "spiritPunch"
               : input.gunPressed ? "gun"
               : input.heavyPressed && !chainingHeavy ? "heavy"
-              : input.lightPressed && !airChain ? "light" : null;
+              : input.lightPressed && !airChain && !chainingSquare ? "light" : null;
             if (queuedAttack) {
               this.actionBuffer = queuedAttack;
               this.actionBufferEnergy = energyAtInput;
@@ -3078,6 +3087,12 @@
                 attack.duration - this.stateTime + .07);
             }
             this.vx *= Math.max(0, 1 - dt * movement.attackFriction);
+            window.MugenCombatV5?.contactApproach?.(this,opponent,attack,arena,dt);
+            if (chainingSquare && this.squareQueuedInputs>0 && !this.actionBuffer && this.stateTime>=Math.min(attack.duration-.02,attack.activeEnd+.04)) {
+              this.squareQueuedInputs--;
+              this.setState("idle");
+              if(this.beginAttack("light")){this.applyPhysics(dt);return;}
+            }
             if (chainingAir && this.airQueuedInputs > 0 && !this.actionBuffer &&
                 this.stateTime >= attack.activeEnd + .015) {
               this.airQueuedInputs--;
@@ -3115,6 +3130,7 @@
             }
             if (this.stateTime >= attack.duration) {
               if (airChain) this.airQueuedInputs = 0;
+              if (chainingSquare) this.squareQueuedInputs = 0;
               const bufferedAttack = this.actionBufferTime > 0 ? this.actionBuffer : null;
               const bufferedEnergy = this.actionBufferEnergy;
               this.setState("idle");
@@ -4174,7 +4190,7 @@
 
         separateFighters() {
           if (window.MugenCombatV5?.separate) {
-            window.MugenCombatV5.separate(this.player, this.cpu, arena);
+            window.MugenCombatV5.separate(this.player, this.cpu, arena, window.MugenCombatV5.liveSpacing?.(this.player,this.cpu));
             return;
           }
           // Legacy fallback when the optional geometry module cannot load.
@@ -4228,8 +4244,9 @@
           const cpuShot = owner.cpu;
           const color = cpuShot ? "#ff355d" : "#5ae7ff";
           const vfx = yusukeCombat.projectileVfx;
-          const muzzleX = owner.x + owner.facing * vfx.muzzleOffsetX;
-          const muzzleY = owner.y + (kind === "spiritShotgun" ? -132 : vfx.muzzleOffsetY);
+          const muzzle = kind==="spiritGun" ? window.MugenUserCombatV46?.muzzle?.(owner) : null;
+          const muzzleX = muzzle?.x ?? owner.x + owner.facing * vfx.muzzleOffsetX;
+          const muzzleY = muzzle?.y ?? owner.y + (kind === "spiritShotgun" ? -132 : vfx.muzzleOffsetY);
           const releaseX = muzzleX + owner.facing * vfx.releaseGap;
 
           if (kind === "spiritShotgun") {
@@ -4275,7 +4292,7 @@
           this.projectiles.push({
             owner,
             facing: owner.facing,
-            x: releaseX,
+            x: muzzleX,
             y: muzzleY,
             vx: owner.facing * projectile.speed,
             vy: 0,

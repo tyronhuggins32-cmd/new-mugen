@@ -130,8 +130,9 @@
       if(!fighter)continue;
       const attack=fighter.currentAttack?.();
       if(attack!=="gun"&&attack!=="shotgun")continue;
+      if(attack==="gun"&&root.MugenUserCombatV46?.ready("gun"))continue;
       const age=fighter.stateTime||0;
-      const duration=attack==="shotgun"?.26:.30;
+      const duration=attack==="shotgun"?.26:.432;
       if(age<0||age>=duration)continue;
       const t=age/duration,dir=fighter.facing||1;
       paint(ctx,0,fighter.x+dir*(attack==="gun"?84:68),

@@ -651,12 +651,12 @@
     "attacks": {
       "light": {
         "duration": 0.33,
-        "activeStart": 0.066,
-        "activeEnd": 0.226,
+        "activeStart": 0.152,
+        "activeEnd": 0.224,
         "damage": 20,
         "range": 116,
         "height": 84,
-        "knockback": 110,
+        "knockback": 65,
         "hitstun": 0.17,
         "energyGain": 9,
         "animation": "light",
@@ -684,8 +684,8 @@
         "animation": "heavy"
       },
       "gun": {
-        "duration": 0.6,
-        "spawnTime": 0.3,
+        "duration": 0.72,
+        "spawnTime": 0.432,
         "cost": 26,
         "projectile": "spiritGun",
         "animation": "spiritGun"
@@ -699,12 +699,12 @@
       },
       "cross": {
         "duration": 0.39,
-        "activeStart": 0.108,
-        "activeEnd": 0.246,
+        "activeStart": 0.18,
+        "activeEnd": 0.265,
         "damage": 26,
         "range": 133,
         "height": 106,
-        "knockback": 140,
+        "knockback": 85,
         "hitstun": 0.23,
         "energyGain": 10,
         "animation": "cross",
@@ -713,12 +713,12 @@
       },
       "body": {
         "duration": 0.43,
-        "activeStart": 0.129,
-        "activeEnd": 0.3,
+        "activeStart": 0.198,
+        "activeEnd": 0.296,
         "damage": 30,
         "range": 120,
         "height": 74,
-        "knockback": 100,
+        "knockback": 95,
         "hitstun": 0.23,
         "energyGain": 10,
         "animation": "body",
@@ -900,7 +900,7 @@
         "reference": "User-supplied Spirit Shotgun anime clip; expanding blue-white fist muzzle flash, dense fan of separated shots, clustered small impact marks"
       },
       "gun": {
-        "chargeDuration": 0.3,
+        "chargeDuration": 0.432,
         "coreRadius": 16,
         "tracerLength": 175,
         "impactDuration": 0.44,
