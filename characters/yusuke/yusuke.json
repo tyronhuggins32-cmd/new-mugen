@@ -966,7 +966,7 @@
       "name": "Square Punch Chain",
       "input": "□ / Square",
       "type": "normal",
-      "description": "Tap Square for jab, cross, body shot and uppercut. The first two presses deal normal damage. On the third consecutive press, the combo meter appears and damage starts multiplying."
+      "description": "Tap Square for jab, cross, light kick and heavy finishing punch. The first two presses deal normal damage. On the third consecutive press, the combo meter appears and damage starts multiplying."
     },
     {
       "id": "air_square_v44",
@@ -1016,6 +1016,76 @@
       "input": "R2 / U (100 meter)",
       "type": "super",
       "description": "Eight-hit cinematic spirit attack; requires full spirit meter."
+    },
+    {
+      "id": "sweep",
+      "name": "Sweep",
+      "input": "Down + □",
+      "type": "normal",
+      "description": "Low arcade sprite sequence."
+    },
+    {
+      "id": "rush",
+      "name": "Dash strikes",
+      "input": "R1 + □ / △",
+      "type": "normal",
+      "description": "Two distinct dash attack sequences."
+    },
+    {
+      "id": "counter",
+      "name": "Perfect Dodge / Counter",
+      "input": "R1 then □",
+      "type": "normal",
+      "description": "A successful in-game dodge briefly unlocks the counter."
+    },
+    {
+      "id": "air_heavy",
+      "name": "Aerial Heavy / Slam",
+      "input": "Air △ / Down+△",
+      "type": "normal",
+      "description": "Two separate airborne animations."
+    },
+    {
+      "id": "air_gun",
+      "name": "Aerial Spirit Gun",
+      "input": "Air ○",
+      "type": "special",
+      "description": "Fires the existing spirit ability during a jump."
+    },
+    {
+      "id": "charged_gun",
+      "name": "Charged Spirit Gun",
+      "input": "Hold ○",
+      "type": "special",
+      "description": "Charge and release with an enlarged effect."
+    },
+    {
+      "id": "shotgun",
+      "name": "Spirit Shotgun",
+      "input": "R2 + △",
+      "type": "special",
+      "description": "Fanned spirit-energy attack."
+    },
+    {
+      "id": "pursuit",
+      "name": "Aerial Pursuit",
+      "input": "× after launcher",
+      "type": "movement",
+      "description": "Buffered follow-up leap after a confirmed launcher."
+    },
+    {
+      "id": "mazoku",
+      "name": "Mazoku Awakening",
+      "input": "R2 + L2 (100 meter)",
+      "type": "super",
+      "description": "Temporary demon aura and enhanced output."
+    },
+    {
+      "id": "demon_max",
+      "name": "Demon Spirit Gun",
+      "input": "R2 in Mazoku (100 meter)",
+      "type": "super",
+      "description": "Violet variation of MAX Spirit Gun, exclusive to awakened state."
     }
   ],
   "ai": {

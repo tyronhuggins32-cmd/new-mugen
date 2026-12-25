@@ -49,19 +49,19 @@
  }
  function magical(f){
    const type=f?.currentAttack?.();
-   return type==="gun"||type==="shotgun"?type:null;
+   return ["gun","airGun","shotgun"].includes(type)?type:null;
  }
  function anchor(f,type){
    const a=f._arcadeVisualAnchor47;
    if(a?.clip===type)return a;
-   return{x:f.x+(f.facing||1)*(type==="gun"?84:48),y:f.y-(type==="gun"?158:132)};
+   return{x:f.x+(f.facing||1)*(type!=="shotgun"?84:48),y:f.y-(type!=="shotgun"?158:132)};
  }
  function drawBehind(g,ctx,time){
    base?.drawBehind?.(g,ctx,time);if(!loaded)return;
    for(const f of [g.player,g.cpu]){
      const type=magical(f);if(!type||f.projectileSpawned)continue;
      const t=Number(f.stateTime)||0;
-     const p=clamp(type==="gun"?Math.max(t/.432,(f._spiritHeld48||0)/1.02):t/.26);
+     const p=clamp(type!=="shotgun"?Math.max(t/.432,(f._spiritHeld48||0)/1.02):t/.26);
      if(p>.16)paint(ctx,1,Math.floor(state(g).clock*18)%8,f.x,f.y-103,f.facing||1,220+35*p,248+22*p,.49+.42*p,f.cpu);
    }
  }
@@ -69,10 +69,10 @@
    if(!loaded)return base?.drawWindup(g,ctx,time);
    for(const f of [g?.player,g?.cpu]){
      const type=magical(f);if(!type||f.projectileSpawned)continue;
-     const t=Number(f.stateTime)||0,limit=type==="gun"?.432:.26;if(t<.09||t>limit+.02)continue;
-     if(type==="gun"&&root.MugenUserCombatV46?.ready("gun"))continue;
-     const p=clamp(type==="gun"?Math.max((t-.09)/(limit-.09),(f._spiritHeld48||0)/1.02):t/limit);
-     const a=anchor(f,type),sz=type==="gun"?42+87*p+(f._spiritCharged48?30:0):48+79*p;
+     const t=Number(f.stateTime)||0,limit=type!=="shotgun"?.432:.26;if(t<.09||t>limit+.02)continue;
+     if(type!=="shotgun"&&root.MugenUserCombatV46?.ready("gun"))continue;
+     const p=clamp(type!=="shotgun"?Math.max((t-.09)/(limit-.09),(f._spiritHeld48||0)/1.02):t/limit);
+     const a=anchor(f,type),sz=type!=="shotgun"?42+87*p+(f._spiritCharged48?30:0):48+79*p;
      paint(ctx,0,Math.floor(state(g).clock*25)%8,a.x,a.y,f.facing||1,sz,sz,.75+.25*p,f.cpu);
    }
  }

@@ -12,7 +12,7 @@
     "movement-v17","movement-v21","movement-v22","movement-v22-generated",
     "movement-v33","launcher-v28","dodge-v24","guard-v23",
     "square-combo-v34","square-combo-v35","triangle-launcher-v31",
-    "spirit-punch-v30","movement-v19","jump-landing-v19","air-combo-v44","spirit-gun-v48","spirit-shotgun-v48"
+    "spirit-punch-v30","movement-v19","jump-landing-v19","air-combo-v44","spirit-gun-v48","spirit-shotgun-v48","moveset-v49"
   ]);
   const clamp=x=>Math.max(0,Math.min(255,Math.round(x)));
   function normalize(data,w,h,ink=false){
@@ -82,7 +82,7 @@
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(img,0,0);
       const pixels=ctx.getImageData(0,0,w,h);
-      const stats=normalize(pixels.data,w,h,["movement-v17","movement-v19","jump-landing-v19","guard-v23","air-combo-v44"].includes(source));
+      const stats=normalize(pixels.data,w,h,["movement-v17","movement-v19","jump-landing-v19","guard-v23","air-combo-v44","moveset-v49"].includes(source));
       ctx.putImageData(pixels,0,0);
       cache.set(img,canvas);cache.set(canvas,canvas);
       reports.set(img,stats);reports.set(canvas,stats);

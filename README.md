@@ -477,3 +477,6 @@ All on-screen Yusuke poses now use the **user-supplied 1536×1024 reference imag
 Every pose is foot anchored and bounded to **208 world pixels maximum visible height**. Exactly one Yusuke body is drawn per frame, with no old-paletted premium body or giant damage ghost composited on top. His palette is preserved equally for the player and CPU. If the new reference image cannot be loaded, the previous combat atlas remains as an explicit fallback so the game can still start.
 
 The existing sprite studio now opens `yusuke-exact-sprite-studio-v15.html`, which displays the true 16-pose reference and exports its transparent PNG plus a JSON map of frame crops, state sequences and the 208px size bound. Use `node tests/yusuke-exact-v15.cjs` for source integrity/animation/single-draw regression, plus the Chromium browser-smoke workflow to confirm the real PNG loads and preserves the matching material colors in-game.
+
+### V49 — Spirit Legacy
+The Yusuke move-family checklist is now integrated with contextual controls, 12 reference-led sprite sequences, aerial Spirit Gun, a timed Mazoku form, and a Demon MAX cinematic. See [the V49 checklist and verification notes](YUSUKE-MOVESET-V49.md).

@@ -1521,7 +1521,7 @@
 
   <div class="frame">
     <header class="topbar">
-      <div class="build-mark" id="build-mark">NEW MUGEN RISING // V48 SPIRIT LIGHT</div>
+      <div class="build-mark" id="build-mark">NEW MUGEN RISING // V49 SPIRIT LEGACY</div>
       <div class="controller-status-row"><span id="controller-status" aria-live="polite">PS5 CONTROLLER: PRESS A BUTTON</span><span class="online-dot"></span><span id="screen-status">Menu Online</span></div>
     </header>
 
@@ -1717,8 +1717,8 @@
         <span><span class="key">○ / Esc</span> Back</span>
       </div>
       <div class="controls" id="fight-controls" hidden>
-        <span><span class="key">PS5</span> Stick / D-pad: Move · ×: Jump · L1: Block · □: Punch ×3 for Combo · △: Heavy Combo · ○: Spirit Gun (hold for charge) · R2+△: Spirit Shotgun · L3: Toggle Run · R1: Dash (hold away to backdash) · L2: Charge · R2: MAX · Options: Pause</span>
-        <span><span class="key">Keyboard fallback</span> A/D + W/S · J: Combo · K: Heavy Combo · L: Spirit Gun (hold) · U+K Spirit Shotgun · E Dash · R Toggle Run · I Charge · U MAX</span>
+        <span><span class="key">PS5</span> Stick / D-pad: Move · ×: Jump · L1: Block · □: Punch ×3 for Combo · △: Heavy Combo · ○: Spirit Gun (hold for charge) · R2+△: Spirit Shotgun · L3: Toggle Run · R1: Dash (hold away to backdash) · L2: Charge · R2: MAX / Demon MAX · R2+L2: Mazoku · Down+□: Sweep · Air △: Kick / Down+△: Slam · Options: Pause</span>
+        <span><span class="key">Keyboard fallback</span> A/D + W/S · J: Combo · K: Heavy Combo · L: Spirit Gun (hold) · U+K Spirit Shotgun · E Dash · R Toggle Run · I Charge · U MAX · U+I Mazoku · S+J Sweep · Air K Kick / S+K Slam</span>
       </div>
       <div class="copyright">New Mugen // Prototype</div>
     </footer>
@@ -1757,7 +1757,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="mugen-cinematics.js?v=1"></script>
+  <script src="mugen-cinematics.js?v=49"></script>
   <script src="mugen-visuals-v2.js?v=3&noBubble=1"></script>
   <script src="mugen-fluid-v3.js?v=3"></script>
   <script src="mugen-user-combat-v46.js?v=47"></script>
@@ -1765,7 +1765,8 @@
   <script src="mugen-spiritgun-v5.js?v=46"></script>
   <script src="mugen-vfx-v8.js?v=46&clarity=1"></script>
   <script src="mugen-arcade-fx-v47.js?v=47"></script>
-  <script src="mugen-spirit-energy-v48.js?v=48"></script>
+  <script src="mugen-spirit-energy-v48.js?v=49"></script>
+  <script src="mugen-yusuke-moveset-v49.js?v=49"></script>
   <script src="mugen-combo-fx-v9.js?v=1"></script>
   <script src="mugen-rooftop-v6.js?v=1"></script>
   <script src="mugen-cinematic-fx-v6.js?v=1"></script>
@@ -1777,11 +1778,11 @@
   <script src="mugen-yusuke-reference-v13.js?v=2"></script>
   <script src="yusuke-walk-polish-v22.js?v=22"></script>
   <script src="mugen-yusuke-legacy-fix-v27.js?v=27"></script>
-  <script src="mugen-yusuke-animation-v28.js?v=48"></script>
-  <script src="mugen-yusuke-art-v29.js?v=29&preClean=1&unifiedPalette=30&squareFinish=30&inkV48=1"></script>
+  <script src="mugen-yusuke-animation-v28.js?v=49"></script>
+  <script src="mugen-yusuke-art-v29.js?v=29&preClean=1&unifiedPalette=30&squareFinish=30&inkV48=1&inkV49=1"></script>
   <script src="mugen-yusuke-palette-v30.js?v=30"></script>
   <script src="mugen-yusuke-reactions-v37.js?v=37"></script>
-  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=45&contactV46=1&arcadeV47=1&spiritV48=1"></script>
+  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=45&contactV46=1&arcadeV47=1&spiritV48=1&movesV49=1"></script>
   <script src="mugen-shotgun-v4.js?v=1"></script>
   <script src="yusuke-motion.js?v=5"></script>
   <script src="dualsense-controller.js?v=21"></script>
@@ -2313,6 +2314,7 @@
             // select becomes playable. This prevents an idle/legacy cel from
             // suddenly changing into a different atlas during the first move.
             await Promise.all([window.MugenExactYusuke.preloadForMatch(),window.MugenUserCombatV46?.preload()]);
+            await window.MugenMoves49?.prime();
           } catch (error) {
             exactYusukeAtlas = null;
             console.warn("Uploaded reference artwork could not load; original art fallback remains.",error);
@@ -2430,7 +2432,7 @@
           yusukeEffectSheets = character.effectSheets;
           yusukeCombat = character.combat;
           attackData = character.id === "yusuke_urameshi"
-            ? window.MugenReferenceV13?.extendAttacks(character.combat.attacks) || Object.freeze(character.combat.attacks)
+            ? window.MugenMoves49.extend(window.MugenReferenceV13?.extendAttacks(character.combat.attacks) || character.combat.attacks)
             : Object.freeze(character.combat.attacks);
           renderCharacter(character);
           characterReady = true;
@@ -2527,7 +2529,7 @@
         selectedFighterDefinition = character;
         yusukeCombat = character.combat;
         attackData = character.id === "yusuke_urameshi"
-            ? window.MugenReferenceV13?.extendAttacks(character.combat.attacks) || Object.freeze(character.combat.attacks)
+            ? window.MugenMoves49.extend(window.MugenReferenceV13?.extendAttacks(character.combat.attacks) || character.combat.attacks)
             : Object.freeze(character.combat.attacks);
         rosterCards.forEach(card => {
           const selected = card.dataset.character === character.id;
@@ -2650,6 +2652,8 @@
           (heavyTapped || (r2Tapped && triangleHeld));
         if (spiritPunchPressed || spiritShotgunPressed) spiritModifierUsed = true;
         // MAX Spirit Gun remains available on R2 alone after release.
+        const awakenPressed = (typeof isThorfinnSelected!=="function"||!isThorfinnSelected()) && spiritModifierActive && heldControls.has("charge") && !spiritModifierUsed;
+        if (awakenPressed) spiritModifierUsed=true;
         const ultimatePressed = !r2Held && spiritModifierPending &&
           !spiritModifierUsed;
         if (!r2Held) {
@@ -2673,7 +2677,7 @@
           dashPressed: consumeTap("dash"),
           runTogglePressed: consumeTap("runToggle"),
           charge: heldControls.has("charge"),
-          ultimatePressed
+          ultimatePressed, awakenPressed
         };
       }
 
@@ -2805,6 +2809,7 @@
           this.prevY = arena.floor;
           this.facing = facing;
           this.cpu = cpu;
+          this._counter49=0;this._dodgeFlash49=0;this._mazoku49=0;this._pursuit49=0;this._followLaunch49=false;
           this._contactV46 = Boolean(window.MugenUserCombatV46 && !isThorfinnSelected());
           this._contactTravel = 0;
           this.squareQueuedInputs = 0;
@@ -2965,6 +2970,9 @@
           if (!attack) return false;
           if (attack.cost && this.energy < attack.cost) return false;
           if (attack.cost) this.energy -= attack.cost;
+          if(type==="heavyLauncher")this._launcherHit49=false;
+          if(type==="counter")this._counter49=0;
+          if(["rushPunch","rushKick"].includes(type))this.dashTimer=0;
           this.state = `attack-${type}`;
           this.stateTime = 0;
           this.attackConnected = false;
@@ -3013,6 +3021,8 @@
         update(dt, input, opponent, game) {
           const movement = yusukeCombat.movement;
           const energyAtInput = this.energy;
+          const extended49=Boolean(window.MugenMoves49)&&!this.cpu&&!isThorfinnSelected();
+          if(extended49){window.MugenMoves49.tick(this,dt);this._pursuitPose49=Math.max(0,(this._pursuitPose49||0)-dt);}
           if (this.grounded || this.hitstun > 0) {
             this.airStep = 0;
             this.airQueuedInputs = 0;
@@ -3044,6 +3054,7 @@
           else this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
 
           if (this.hitstun > 0) {
+            this._followLaunch49=false;
             this.resetCombo();
             this.resetHeavyCombo();
             this.hitstun -= dt;
@@ -3069,6 +3080,8 @@
           const attackType = this.currentAttack();
           if (attackType) {
             const attack = attackData[attackType];
+            if(extended49&&attackType==="heavyLauncher"&&input.jumpPressed)this._followLaunch49=true;
+            if(extended49&&attackType==="airSlam"&&this.stateTime>.16&&!this.grounded)this.vy=Math.max(this.vy,620);
             const airChain = ["airJab", "airCross", "airFinisher"].includes(attackType);
             const chainingAir = airChain && !this.grounded && this.airStep < 3;
             if (chainingAir && input.lightPressed) {
@@ -3088,8 +3101,8 @@
             const queuedAttack = input.spiritPunchPressed && this.grounded
               ? "spiritPunch"
               : input.spiritShotgunPressed && this.grounded ? "shotgun"
-              : input.gunPressed ? "gun"
-              : input.heavyPressed && !chainingHeavy ? "heavy"
+              : input.gunPressed ? (extended49&&!this.grounded?"airGun":"gun")
+              : input.heavyPressed && !chainingHeavy ? (extended49&&!this.grounded?(input.crouch?"airSlam":"airHeavy"):"heavy")
               : input.lightPressed && !airChain && !chainingSquare ? "light" : null;
             if (queuedAttack) {
               this.actionBuffer = queuedAttack;
@@ -3136,7 +3149,7 @@
                 return;
               }
             }
-            if(attackType==="gun"&&!this.cpu&&!isThorfinnSelected()&&!this.projectileSpawned&&window.MugenSpiritEnergy48){
+            if(["gun","airGun"].includes(attackType)&&!this.cpu&&!isThorfinnSelected()&&!this.projectileSpawned&&window.MugenSpiritEnergy48){
               const charge=window.MugenSpiritEnergy48.chargeStep({heldSeconds:this._spiritHeld48,time:this.stateTime},Boolean(input.gunHeld),dt,attack.spawnTime);
               this._spiritHeld48=charge.heldSeconds;this._spiritCharged48=charge.charged;
               if(charge.wait){this.stateTime=attack.spawnTime-.001;this.applyPhysics(dt);return;}
@@ -3146,6 +3159,9 @@
               game.spawnProjectile(this, attack.projectile);
             }
             if (this.stateTime >= attack.duration) {
+              if(extended49&&attackType==="awaken")this._mazoku49=24;
+              if(extended49&&attackType==="heavyLauncher"&&this._launcherHit49){this._pursuit49=.65;if(this._followLaunch49)this.jumpBuffer=.16;}
+              this._followLaunch49=false;
               if (airChain) this.airQueuedInputs = 0;
               if (chainingSquare) this.squareQueuedInputs = 0;
               const bufferedAttack = this.actionBufferTime > 0 ? this.actionBuffer : null;
@@ -3154,7 +3170,7 @@
               this.actionBuffer = null;
               this.actionBufferEnergy = null;
               this.actionBufferTime = 0;
-              if (bufferedAttack && (!attackData[bufferedAttack]?.projectile || this.grounded))
+              if (bufferedAttack && (!attackData[bufferedAttack]?.projectile || this.grounded || bufferedAttack==="airGun"))
                 this.beginAttack(bufferedAttack, bufferedEnergy ?? this.energy);
             }
             this.applyPhysics(dt);
@@ -3168,6 +3184,7 @@
             this.jumpBuffer = 0;
             this._crossOverActive = false;
             this.vy = movement.jumpVelocity;
+            if(extended49&&this._pursuit49>0){this._pursuit49=0;this._pursuitPose49=.42;}
             const airborneDirection = Number(Boolean(input.right)) - Number(Boolean(input.left));
             if (airborneDirection) this.vx = airborneDirection * movement.airSpeed;
             this.setState("jump");
@@ -3186,6 +3203,17 @@
             return;
           }
 
+          // Contextual arcade inputs are resolved before guard and dash.
+          if(extended49){
+            if(input.awakenPressed&&this.grounded&&!this._mazoku49&&this.beginAttack("awaken",energyAtInput)){
+              this.vx=0;this.applyPhysics(dt);return;
+            }
+            const special49=window.MugenMoves49.move(this,input);
+            if(special49&&this.beginAttack(special49,energyAtInput)){
+              this.setFacing(opponent.x>=this.x?1:-1);
+              this.applyPhysics(dt);return;
+            }
+          }
           // R1 uses the held direction (left or right); no direction still
           // dashes toward the enemy. Latch the vector for the whole burst so
           // releasing the stick/button mid-dash cannot reverse direction.
@@ -4257,6 +4285,7 @@
                 Math.min(hitbox.y+hitbox.height,targetBox.y+targetBox.height))*.5
           };
           attacker.attackConnected = true;
+          if(!isThorfinnSelected()&&window.MugenMoves49?.evade(defender))return;
           return () => this.damageFighter(attacker, defender, attack, impact.x, impact.y);
         }
 
@@ -4266,7 +4295,7 @@
           const vfx = yusukeCombat.projectileVfx;
           const muzzle = kind==="spiritGun" ? window.MugenUserCombatV46?.muzzle?.(owner) : null;
           const muzzleX = muzzle?.x ?? owner.x + owner.facing * vfx.muzzleOffsetX;
-          const muzzleY = muzzle?.y ?? owner.y + (kind === "spiritShotgun" ? -132 : vfx.muzzleOffsetY);
+          const muzzleY = muzzle?.y ?? owner.y + (kind === "spiritShotgun" ? -132 : owner.currentAttack()==="airGun"?-126:vfx.muzzleOffsetY);
           const releaseX = muzzleX + owner.facing * vfx.releaseGap;
 
           if (kind === "spiritShotgun") {
@@ -4317,7 +4346,7 @@
             vx: owner.facing * projectile.speed,
             vy: 0,
             radius: projectile.radius,
-            damage: projectile.damage,
+            damage: projectile.damage * (!isThorfinnSelected() && owner._spiritCharged48 ? 1.25 : 1),
             knockback: projectile.knockback,
             hitstun: projectile.hitstun,
             life: projectile.life,
@@ -4353,7 +4382,7 @@
             if (projectile.life > 0 && contact) {
               projectile.x = contact.x;
               projectile.y = contact.y;
-              const vulnerable = target.invulnerability <= 0;
+              const vulnerable = target.invulnerability <= 0 && (isThorfinnSelected() || !window.MugenMoves49?.evade(target));
               this.addSpiritBurst(
                 contact.x, contact.y, projectile.color,
                 Math.sign(projectile.vx) || 1,
@@ -4415,9 +4444,10 @@
           }
           const stageBonus = attacker.currentAttack?.() === "heavy"
             ? Math.max(0,Math.min(2,attacker.heavyChainStage||0))*4 : 0;
-          const baseDamage = (attack.damage + stageBonus) * instinctBoost;
+          const baseDamage = (attack.damage + stageBonus) * instinctBoost * (!isThorfinnSelected()&&attacker._mazoku49>0?1.15:1);
           const damage = baseDamage * multiplier * (blocked ? .25 : 1);
           if (!blocked && attacker.comboActive) attacker.comboBonusDamage += damage - baseDamage;
+          if(!blocked&&attacker.currentAttack()==="heavyLauncher")attacker._launcherHit49=true;
           defender.health = Math.max(0, defender.health - damage);
           defender.invulnerability = blocked ? .10 : .18;
           defender.hitstun = blocked ? .12 : Math.max(
@@ -4443,6 +4473,7 @@
             : !blocked && (attack.heavyImpact || (attack.knockback || 0) >= 250)
               ? "knockback" : "stagger";
           defender._reactionDuration = Math.max(.30,defender.hitstun);
+          if(!blocked&&attacker.currentAttack()==="sweep"&&!isThorfinnSelected()){defender.hitReaction="knockdown";defender.hitstun=Math.max(defender.hitstun,.58);defender._reactionDuration=.58;}
           defender._pendingKnockdown = !blocked &&
             Boolean(attack.heavyImpact) &&
             ((attack.launchVelocity || 0)<-150 || forcedKnockback);
@@ -4597,7 +4628,7 @@
               ? `△ WHIRLWIND BLADES · ${Math.ceil(player.energy)}% FOCUS`
               : `△ LAUNCHING SLASH · ${Math.ceil(player.energy)}% FOCUS`;
           } else {
-            triangleHint.textContent = "△ HEAVY COMBO ×4 · R2+△ SPIRIT SHOTGUN · ○ HOLD TO CHARGE";
+            triangleHint.textContent = "△ HEAVY COMBO · 4TH HIT UPPERCUT · R2+L2 MAZOKU";
           }
           if (triangleHint.dataset) triangleHint.dataset.mode = isThorfinnSelected()
             ? (shotgunAvailable ? "shotgun" : "kick") : "heavy";
@@ -4844,6 +4875,7 @@
           if (!window.MugenVfxV8?.ready())
             window.MugenFluid?.drawBehind(this, context, time);
           window.MugenVfxV8?.drawBehind(this, context, time);
+          if(!isThorfinnSelected())window.MugenMoves49.drawAura(this,context,time);
           window.MugenReferenceV13?.drawBehind(this, context, time);
           window.MugenDirectional?.drawBehind(this, context, time);
           window.MugenCinematicFX?.drawBehind(this, context, time);
@@ -4877,10 +4909,12 @@
           }
           window.MugenDirectional?.drawFront(this, context, time);
           window.MugenVfxV8?.drawFront(this, context, time);
+          if(!isThorfinnSelected())window.MugenMoves49.notice(this,context);
           window.MugenReferenceV13?.drawFront(this, context, time);
+          const cinematicTransform=this.superSequence?context.getTransform():null;
           context.restore();
           window.MugenSpiritGun?.drawOverlay(this, context, arena);
-          window.MugenCinematics?.render(this, context, time);
+          window.MugenCinematics?.render(this, context, time, cinematicTransform);
         }
       }
 

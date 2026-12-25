@@ -816,6 +816,8 @@
       }
     }else if(state==="knockdown" || state==="down"){
       clip="knockdown";index=12;
+    }else if(state==="super"){
+      clip="super";progress=clamp(fighter._superPose49||0);index=0;
     }else if(state==="charge"){
       clip="charge";index=t>.25?9:8;
     }else if(state==="block"){
@@ -888,6 +890,8 @@
       loadV30SpiritPunch();
     if(clip==="upper" && fighter.grounded)loadV28Uppercut();
     if(clip==="gun"||clip==="shotgun"||V44_AIR_CLIPS[clip])loadV44();
+    const extended=root.MugenMoves49?.pose(fighter, fighter._pursuitPose49>0&&clip==="jumpRise"?"pursuit":clip, fighter._pursuitPose49>0&&clip==="jumpRise"?1-fighter._pursuitPose49/.42:progress);
+    if(extended){if(attack)fighter._exactLastAttackPose=extended;return extended;}
     const expanded=root.MugenUserCombatV46?.pose(fighter,clip,progress)||v44Pose(clip,progress,fighter)||v39TrianglePose(clip,progress,fighter)||
       v32SquarePose(clip,progress,fighter)||
       v31TriangleLauncherPose(clip,progress,fighter)||
@@ -974,6 +978,8 @@
       const shifts=[-4,-2,0,0,1,1,0,0,-1,-4,-6,-2];
       fighter._arcadeVisualAnchor47={clip,x:dx+face*(102+shifts[selected.index-4])*renderScale,y:dy-175*renderScale};
     }
+    if(clip==="super"&&selected.source==="moveset-v49"&&selected.index>=2){fighter._arcadeVisualAnchor47={clip,x:dx+face*102*renderScale,y:dy-175*renderScale};}
+    if(clip==="airGun"&&selected.source==="moveset-v49"&&selected.index>=2&&selected.index<=5){fighter._arcadeVisualAnchor47={clip,x:dx+face*96*renderScale,y:dy-140*renderScale};}
     if(clip==="shotgun"&&selected.source==="spirit-shotgun-v48"&&selected.index>=5&&selected.index<=8){
       fighter._arcadeVisualAnchor47={clip,x:dx+face*94*renderScale,y:dy-166*renderScale};
     }
@@ -993,7 +999,8 @@
     if("imageSmoothingQuality" in ctx && ctx.imageSmoothingEnabled)ctx.imageSmoothingQuality="high";
     // This is the ONLY full-body draw. No double sprite, tint overlay or
     // blurred in-between: every costume pixel is from the locked idle palette.
-    ctx.drawImage(canonical,frame.x,frame.y,frame.w,frame.h,
+    const altered=fighter._mazoku49>0?root.MugenMoves49?.demonCel(canonical,frame):null;
+    ctx.drawImage(altered||canonical,altered?0:frame.x,altered?0:frame.y,frame.w,frame.h,
       -frame.ax*renderScale,-frame.h*renderScale,
       frame.w*renderScale,frame.h*renderScale);
     ctx.restore();

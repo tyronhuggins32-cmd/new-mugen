@@ -79,7 +79,8 @@ window.MugenCinematics = (() => {
     hero.vy = 0;
     hero.setState("super");
     hero.invulnerability = 2.3;
-    game.superSequence = { t: 0, strikes: 0, connected: false };
+    game.superSequence = { t: 0, strikes: 0, connected: false, demon: hero._mazoku49>0 };
+    hero._superPose49=0;
     game.shake = 15;
     game.addSpiritBurst(hero.x + hero.facing * 65, hero.y - 140, CYAN, hero.facing, 1.5, "impact");
     return true;
@@ -90,6 +91,7 @@ window.MugenCinematics = (() => {
     if (!scene) return;
     scene.t += dt;
     const hero = game.player, enemy = game.cpu;
+    hero._superPose49=Math.min(1,scene.t/2.35);
     // Each impact is a real combat hit: blocking mitigates it, combos and HP update normally.
     while (scene.strikes < 8 && scene.t >= .86 + scene.strikes * .115) {
       const direction = (enemy.x - hero.x) * hero.facing;
@@ -111,6 +113,7 @@ window.MugenCinematics = (() => {
     }
     if (scene.t >= 2.35) {
       hero.invulnerability = 0;
+      if(scene.demon)hero._mazoku49=0;
       hero.setState("idle");
       game.superSequence = null;
       if (game.player.health <= 0 || game.cpu.health <= 0) game.finishRound();
@@ -139,16 +142,18 @@ window.MugenCinematics = (() => {
     ctx.restore();
   }
 
-  function render(game, ctx, time) {
+  function render(game, ctx, time, worldTransform) {
     const scene = game.superSequence;
     if (!scene) return;
     const t = scene.t, w = ctx.canvas.width, h = ctx.canvas.height;
-    const hero = game.player, cy = hero.y - 137;
+    const hero = game.player, anchor=hero._arcadeVisualAnchor47?.clip==="super"?hero._arcadeVisualAnchor47:null, cy = anchor?.y ?? hero.y - 137;
     ctx.save();
+    if(scene.demon)ctx.filter="hue-rotate(75deg)";
     const intro = t < .77;
     const alpha = t < .18 ? .65 : intro ? .42 : .18;
     ctx.fillStyle = "rgba(0,8,23," + alpha + ")";
     ctx.fillRect(0, 0, w, h);
+    if(worldTransform)ctx.setTransform(worldTransform);
     if (intro) {
       const radius = 65 + 185 * (t / .77);
       const energy = ctx.createRadialGradient(hero.x, cy, 9, hero.x, cy, radius);
@@ -169,9 +174,9 @@ window.MugenCinematics = (() => {
       // while Yusuke keeps his normal world-space fighter size.
     } else {
       const blastTime = t - .77;
-      const out = hero.facing > 0 ? w + 140 : -140;
-      const startX = hero.x + hero.facing * 70;
-      const tailX = startX - hero.facing * 38;
+      const out = hero.x + hero.facing*2400;
+      const startX = anchor?.x ?? hero.x + hero.facing * 70;
+      const tailX = startX - hero.facing * 16;
       const power = Math.min(1, blastTime * 11) * Math.min(1, (2.35 - t) * 4);
       ctx.globalCompositeOperation = "lighter";
       ctx.shadowColor = "#49d9ff"; ctx.shadowBlur = 38;
@@ -190,7 +195,30 @@ window.MugenCinematics = (() => {
       ctx.lineTo(tailX, cy + 18);
       ctx.closePath(); ctx.fill();
       ctx.shadowBlur = 0;
-      const impactX = Math.max(90, Math.min(w - 90, game.cpu.x));
+      // Hand-anchored circular bloom and turbulent ink bands give the
+      // magic blast a continuous origin rather than a detached white bar.
+      const coreR=30+Math.sin(t*29)*5;
+      const core=ctx.createRadialGradient(startX,cy,2,startX,cy,coreR*2.4);
+      core.addColorStop(0,"rgba(255,255,255,.97)");
+      core.addColorStop(.34,scene.demon?"rgba(248,194,255,.94)":"rgba(171,250,255,.94)");
+      core.addColorStop(.7,scene.demon?"rgba(160,64,255,.42)":"rgba(24,158,255,.42)");
+      core.addColorStop(1,"rgba(99,128,255,0)");
+      ctx.fillStyle=core;ctx.beginPath();ctx.arc(startX,cy,coreR*2.4,0,Math.PI*2);ctx.fill();
+      ctx.globalCompositeOperation="source-over";
+      for(let band=0;band<4;band++){
+        const sign=band%2?1:-1,scale=band<2?.70:1.0;
+        ctx.strokeStyle=scene.demon?"rgba(199,126,255,.76)":"rgba(47,183,255,.74)";
+        ctx.lineWidth=band<2?4:2;
+        ctx.beginPath();
+        for(let n=0;n<=28;n++){
+          const d=n*68,spread=(24+Math.min(115,d*.10))*power*scale;
+          const y=cy+sign*(spread+Math.sin(d*.037-t*25+band*2)*7);
+          const x=startX+hero.facing*d;
+          if(n===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }ctx.stroke();
+      }
+      ctx.globalCompositeOperation="lighter";
+      const impactX = game.cpu.x;
       const pulse = 45 + Math.sin(t * 55) * 21;
       const burst = ctx.createRadialGradient(impactX, cy, 5, impactX, cy, 175 + pulse);
       burst.addColorStop(0, "rgba(255,255,255," + power + ")");
@@ -209,15 +237,17 @@ window.MugenCinematics = (() => {
       }
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = .14 * (Math.sin(t * 69) * .5 + .5) * power;
-      ctx.fillStyle = WHITE; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = WHITE; ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillRect(0, 0, w, h);ctx.restore();
     }
+    ctx.setTransform(1,0,0,1,0,0);
     ctx.globalAlpha = 1;
     ctx.shadowColor = "#2ee5ff"; ctx.shadowBlur = 14;
-    ctx.fillStyle = "#e5fcff"; ctx.font = "italic 900 70px Impact, sans-serif";
-    ctx.fillText("SPIRIT GUN", 45, 116);
+    ctx.fillStyle = "#e5fcff"; ctx.font = "italic 900 38px Impact, sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText(scene.demon?"DEMON SPIRIT GUN":"MAXIMUM SPIRIT GUN",w/2,h-40);
     ctx.shadowBlur = 0;
     ctx.fillStyle = CYAN; ctx.font = "900 20px system-ui, sans-serif";
-    ctx.fillText("YUSUKE URAMESHI  //  MAXIMUM OUTPUT", 50, 146);
+    ctx.fillText(scene.demon?"MAZOKU AWAKENED":"YUSUKE URAMESHI",w/2,h-14);
     ctx.restore();
   }
 
