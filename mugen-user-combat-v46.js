@@ -40,6 +40,7 @@ function decode(src){return new Promise((resolve,reject)=>{const i=new root.Imag
 async function decodeBlob(blob){const u=root.URL.createObjectURL(blob);try{return await decode(u)}finally{root.URL.revokeObjectURL(u);}}
 async function install(kind,file){if(!defs[kind]||!file)throw Error("Select a sprite PNG.");const a=build(await decodeBlob(file),kind),d=await db();await new Promise((resolve,reject)=>{const t=d.transaction("atlases","readwrite");t.objectStore("atlases").put(file,kind);t.oncomplete=()=>{d.close();resolve()};t.onerror=()=>{d.close();reject(t.error)};});slots[kind]=a;return a.frames.length;}
 let pending;
-function preload(){if(pending)return pending;pending=Promise.all(Object.keys(defs).map(async kind=>{try{const local=await read(kind);if(local){slots[kind]=build(await decodeBlob(local),kind);return true;}}catch(_){}try{slots[kind]=build(await decode(defs[kind].path),kind);return true;}catch(_){return false;}}));return pending;}
+function preload(){if(pending)return pending;pending=Promise.all(Object.keys(defs).map(async kind=>{try{const local=await read(kind);if(local){slots[kind]=build(await decodeBlob(local),kind);return true;}}catch(_){}// V46 files are optional creator-installed assets; the repository currently has no bundled V46 sheets.
+return false;}));return pending;}
 root.MugenUserCombatV46=Object.freeze({definitions:defs,pose,contactBox,muzzle,install,preload,ready:kind=>Boolean(slots[kind]),build});
 })(typeof window==="undefined"?globalThis:window);

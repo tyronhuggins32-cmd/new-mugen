@@ -1,5 +1,9 @@
 # New Mugen — Browser Fighter
 
+## V47 Arcade Spirit
+
+See [Yusuke arcade presentation V47](YUSUKE-ARCADE-V47.md): 64 original arcade-style effects, restored Spirit Gun and airborne sprite atlases, revised attack presentation and visual-only recovery. Existing combat rules and controls are preserved.
+
 ## Thorfinn fighter foundation (November 2026)
 
 The second roster fighter, **Thorfinn**, now uses **92 creator-authored frames**: a 56-frame motion atlas (idle, walk, sprint, crouch-walk, guard, jump and landing) and a new **36-frame dagger combat atlas** covering Square attacks, aerial combos, Dagger Lunge, Whirlwind Blades, and injury reactions. He retains 5000 HP and keyboard/DualSense controls.

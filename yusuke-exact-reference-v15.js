@@ -407,7 +407,11 @@
         Object.prototype.hasOwnProperty.call(V32_ROWS,clip))){
       const first=clip==="upper"?18:V32_ROWS[clip]*6;
       const count=clip==="upper"?12:6;
-      index=first+Math.min(count-1,Math.floor(clamp(progress)*count));
+      // The authored six-cel ground sequence uses a readable lead-in,
+      // crisp accent and sustained settle instead of equal-duration stepping.
+      const keys=[0,.105,.245,.405,.61,.82];
+      let cel=0;for(let k=0;k<keys.length;k++)if(progress>=keys[k])cel=k;
+      index=first+(count===6?cel:Math.min(count-1,Math.floor(clamp(progress)*count)));
       frame={x:(index%6)*320,y:Math.floor(index/6)*256,
         w:320,h:256,ax:160,key:index};
       const version=master===v36Master?"square-combo-v36":
@@ -683,7 +687,8 @@
   }
   function v44Pose(clip,p,fighter){
     if(clip==="gun"&&v45Gun){
-      const index=Math.min(19,Math.floor(clamp(p)*20));
+      const keys=[0,.045,.09,.14,.20,.26,.32,.38,.43,.48,.53,.58,.62,.66,.70,.75,.80,.86,.92,.97];
+      let index=0;for(let k=0;k<keys.length;k++)if(p>=keys[k])index=k;
       return {image:v45Gun,frame:{x:index%5*256,y:Math.floor(index/5)*256,w:256,h:256,ax:128,key:index},index,clip,scale:.86,source:"spirit-gun-v45",part:"spirit-gun-v45",progress:p,frameCount:20};
     }
     if(clip==="gun"&&v44Gun){
@@ -833,8 +838,7 @@
       clip="idle";index=0;
     }
     const priorClip=fighter._exactPreviousClip;
-    const previousAttack=["light","cross","body","upper","heavy"].includes(priorClip)
-      ||priorClip==="attackRecover";
+    const previousAttack=Boolean(attackClips[priorClip])||priorClip==="attackRecover";
     // The authored attack sheets end in guarded stances. Keep the final
     // sprite for a few simulation ticks before returning to idle; otherwise
     // the outfit/limbs snap to an unrelated atlas in a single frame.
@@ -853,7 +857,7 @@
     // Never overlay a second fighter. Select ONE texture for this frame only.
     loadV17Movement();
     if(clip==="rush")loadV24Dash();
-    if(clip==="forward"){loadV33Walk();loadV21Walk();loadV22Walk();}
+    if(clip==="forward"){loadV33Walk();loadV22Walk();if(!walkV33&&!walkV22)loadV21Walk();}
     if(clip==="crouch" || clip==="crouchWalk")loadV18Crouch();
     if(clip==="jumpRise" || clip==="jumpFall" || clip==="landing")loadV19Jump();
     if(clip==="guard" || clip==="guardRecover")loadV23Guard();
@@ -951,6 +955,13 @@
       ["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?8*scale:0;
     const dy=beforeY+(worldY-beforeY)*blend+bob+
       (userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
+    fighter._arcadeVisualAnchor47=null;
+    if(clip==="gun" && selected.source==="spirit-gun-v45" && selected.index>=3 && selected.index<=15){
+      // Cosmetic only. Existing spell origin, reach and input are untouched.
+      const tips=[[74,-158],[80,-153],[86,-153],[87,-152],[88,-153],[86,-152],[82,-152],[83,-152],[82,-153],[82,-153],[82,-153],[64,-147],[69,-146]];
+      const [handX,handY]=tips[selected.index-3];
+      fighter._arcadeVisualAnchor47={clip,x:dx+face*handX*renderScale,y:dy+handY*renderScale};
+    }
     ctx.save();
     ctx.translate(dx,dy);
     ctx.scale(face,1);
