@@ -892,6 +892,7 @@
     if(clip==="gun"||clip==="shotgun"||V44_AIR_CLIPS[clip])loadV44();
     const extended=root.MugenMoves49?.pose(fighter, fighter._pursuitPose49>0&&clip==="jumpRise"?"pursuit":clip, fighter._pursuitPose49>0&&clip==="jumpRise"?1-fighter._pursuitPose49/.42:progress);
     if(extended){if(attack)fighter._exactLastAttackPose=extended;return extended;}
+    if(!attack&&fighter.state!=="hit"&&fighter.state!=="super"){const locomotion=root.MugenMotion50?.pose(fighter,clip,t);if(locomotion)return locomotion;}
     const expanded=root.MugenUserCombatV46?.pose(fighter,clip,progress)||v44Pose(clip,progress,fighter)||v39TrianglePose(clip,progress,fighter)||
       v32SquarePose(clip,progress,fighter)||
       v31TriangleLauncherPose(clip,progress,fighter)||
@@ -932,15 +933,16 @@
     // pixels. Previously dimensions were measured on a raw texture while
     // the player was rendered from a different recolored alpha mask.
     const userArt=selected.source?.startsWith("user-combat-v46-");
-    const art=userArt?image:root.MugenYusukeArtV29?.prepare(image,selected.source)||image;
-    const canonical=userArt?image:root.MugenYusukePaletteV30?.prepare(art)||art;
+    const movement50=selected.source==="movement-v50";
+    const art=userArt||movement50?image:root.MugenYusukeArtV29?.prepare(image,selected.source)||image;
+    const canonical=userArt||movement50?image:root.MugenYusukePaletteV30?.prepare(art)||art;
     const director=root.MugenYusukeAnimationV28;
-    const measured=director?.resolve(canonical===image?selected:
+    const measured=movement50?null:director?.resolve(canonical===image?selected:
       {...selected,image:canonical});
     const continuity=director?.stabilize?.(fighter,selected,measured,time)
       ||measured;
     const renderScale=userArt?scale:continuity?.measured?continuity.scale:scale;
-    const face=fighter.facing<0?-1:1;
+    const face=(selected.renderFacing??fighter.facing)<0?-1:1;
     const t=Math.max(0,Number(fighter.stateTime)||0);
     const fwd=(Number(fighter.vx)||0)*face;
     const idle=(clip==="idle");
@@ -950,7 +952,7 @@
       Math.sin(Math.PI*progress)*Math.min(6,Math.max(0,20*progress)):0;
     // V21 cels already contain the head/hip rise of a planted heel-toe gait.
     // Do not add a second synthetic bob that makes the feet skate.
-    const bob=["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?0:idle?
+    const bob=movement50?0:["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?0:idle?
       Math.sin((time||0)*.005)*.7:clip==="forward"||clip==="retreat"?
       Math.sin(t*15)*1.15:0;
     const tilt=clip==="knockback" ? -.09 :
@@ -972,7 +974,7 @@
     const legacyOffset=selected.source==="movement-v17"?12*scale:
       ["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?8*scale:0;
     const dy=beforeY+(worldY-beforeY)*blend+bob+
-      (userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
+      (movement50?selected.footOffset:userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
     fighter._arcadeVisualAnchor47=null;
     if(clip==="gun"&&selected.source==="spirit-gun-v48"&&selected.index>=4&&selected.index<=15){
       const shifts=[-4,-2,0,0,1,1,0,0,-1,-4,-6,-2];

@@ -126,9 +126,17 @@
     }
     ctx.save();ctx.imageSmoothingEnabled=false;
     const camX=root.MugenFluid?.getStats?.(game)?.cameraX ?? stage.width*.5;
-    const view=game?.canvas?.width||1280;
+    const zoom=root.MugenFluid?.getStats?.(game)?.zoom||1;
+    const view=(stage.viewportWidth||game?.canvas?.width||1280)/zoom;
     const cropStart=Math.max(0,Math.min(stage.width-view-240,camX-view/2-120));
     const cropWidth=Math.min(stage.width-cropStart,view+240);
+    if(zoom<1){
+      const extra=stage.height*(1/zoom-1)/2+4;
+      // Extend the cached sky and rooftop edge rather than leave black bands
+      // when the stage camera pulls back to contain both fighters.
+      ctx.drawImage(image,cropStart,0,cropWidth,1,cropStart,-extra,cropWidth,extra);
+      ctx.drawImage(image,cropStart,stage.height-1,cropWidth,1,cropStart,stage.height,cropWidth,extra);
+    }
     ctx.drawImage(image,cropStart,0,cropWidth,stage.height,
       cropStart,0,cropWidth,stage.height);
     // Slow atmospheric pulses live above the cached skyline, not the character.

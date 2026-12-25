@@ -1,0 +1,318 @@
+{
+  "cell": 256,
+  "cols": 12,
+  "clips": {
+    "idle": {
+      "sheet": "locomotion",
+      "start": 0,
+      "count": 24,
+      "feet": [
+        4,
+        5,
+        4,
+        5,
+        5,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "forward": {
+      "sheet": "locomotion",
+      "start": 24,
+      "count": 36,
+      "feet": [
+        6,
+        4,
+        7,
+        6,
+        8,
+        18,
+        9,
+        12,
+        9,
+        12,
+        9,
+        5,
+        8,
+        10,
+        7,
+        9,
+        7,
+        6,
+        7,
+        10,
+        8,
+        11,
+        9,
+        12,
+        9,
+        23,
+        10,
+        11,
+        9,
+        10,
+        8,
+        10,
+        6,
+        9,
+        8,
+        9
+      ]
+    },
+    "retreat": {
+      "sheet": "locomotion",
+      "start": 60,
+      "count": 18,
+      "feet": [
+        12,
+        12,
+        11,
+        12,
+        13,
+        13,
+        12,
+        13,
+        13,
+        12,
+        13,
+        13,
+        12,
+        8,
+        18,
+        12,
+        16,
+        4
+      ]
+    },
+    "sprint": {
+      "sheet": "locomotion",
+      "start": 78,
+      "count": 24,
+      "feet": [
+        12,
+        13,
+        12,
+        14,
+        13,
+        16,
+        17,
+        14,
+        14,
+        16,
+        16,
+        17,
+        18,
+        19,
+        20,
+        15,
+        12,
+        13,
+        13,
+        13,
+        12,
+        14,
+        15,
+        20
+      ]
+    },
+    "crouch": {
+      "sheet": "locomotion",
+      "start": 102,
+      "count": 9,
+      "feet": [
+        12,
+        12,
+        12,
+        1,
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "crouchWalk": {
+      "sheet": "locomotion",
+      "start": 111,
+      "count": 15,
+      "feet": [
+        12,
+        15,
+        15,
+        12,
+        14,
+        14,
+        12,
+        15,
+        14,
+        12,
+        12,
+        15,
+        12,
+        13,
+        14
+      ]
+    },
+    "turn": {
+      "sheet": "transitions",
+      "start": 0,
+      "count": 11,
+      "feet": [
+        12,
+        12,
+        12,
+        13,
+        12,
+        13,
+        12,
+        12,
+        12,
+        13,
+        12
+      ]
+    },
+    "startWalk": {
+      "sheet": "transitions",
+      "start": 11,
+      "count": 7,
+      "feet": [
+        4,
+        0,
+        6,
+        4,
+        7,
+        6,
+        8
+      ]
+    },
+    "startRun": {
+      "sheet": "transitions",
+      "start": 18,
+      "count": 7,
+      "feet": [
+        4,
+        0,
+        12,
+        12,
+        13,
+        17,
+        14
+      ]
+    },
+    "stopWalk": {
+      "sheet": "transitions",
+      "start": 25,
+      "count": 7,
+      "feet": [
+        8,
+        10,
+        6,
+        9,
+        8,
+        8,
+        4
+      ]
+    },
+    "stopRun": {
+      "sheet": "transitions",
+      "start": 32,
+      "count": 7,
+      "feet": [
+        12,
+        13,
+        12,
+        13,
+        6,
+        9,
+        4
+      ]
+    },
+    "jumpRise": {
+      "sheet": "transitions",
+      "start": 39,
+      "count": 11,
+      "feet": [
+        14,
+        25,
+        14,
+        14,
+        14,
+        6,
+        14,
+        14,
+        15,
+        33,
+        14
+      ]
+    },
+    "jumpFall": {
+      "sheet": "transitions",
+      "start": 50,
+      "count": 9,
+      "feet": [
+        14,
+        26,
+        14,
+        14,
+        14,
+        9,
+        15,
+        11,
+        15
+      ]
+    },
+    "landing": {
+      "sheet": "transitions",
+      "start": 59,
+      "count": 7,
+      "feet": [
+        15,
+        15,
+        14,
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    "backdash": {
+      "sheet": "transitions",
+      "start": 66,
+      "count": 15,
+      "feet": [
+        6,
+        1,
+        2,
+        20,
+        2,
+        20,
+        2,
+        40,
+        11,
+        14,
+        11,
+        13,
+        11,
+        12,
+        11
+      ]
+    }
+  }
+}

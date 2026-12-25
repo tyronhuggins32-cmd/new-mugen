@@ -480,3 +480,6 @@ The existing sprite studio now opens `yusuke-exact-sprite-studio-v15.html`, whic
 
 ### V49 — Spirit Legacy
 The Yusuke move-family checklist is now integrated with contextual controls, 12 reference-led sprite sequences, aerial Spirit Gun, a timed Mazoku form, and a Demon MAX cinematic. See [the V49 checklist and verification notes](YUSUKE-MOVESET-V49.md).
+
+### V50 — Fluid Motion
+207 movement/transition slots, alpha-aware in-betweens, faster pose transitions and a short velocity ramp. The camera keeps both fighters visible. See [V50 motion notes](YUSUKE-MOTION-V50.md).

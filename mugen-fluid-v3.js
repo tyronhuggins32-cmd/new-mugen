@@ -141,15 +141,26 @@
     // restrained zoom at long range or during a confirmed special impact.
     const emphasis = game.cinematicImpact
       ? clamp(game.cinematicImpact.life / game.cinematicImpact.maxLife) : 0;
-    const desiredZoom = root.MugenCombatV5?.cameraZoom(distance, emphasis)
+    let desiredZoom = root.MugenCombatV5?.cameraZoom(distance, emphasis)
       ?? (1 + .055 * clamp((distance - 160) / 550) + .012 * emphasis);
     const rate = 1 - Math.exp(-dt * 6.2);
+    const fitMotion=Boolean(root.MugenMotion50&&game.player._contactV46);
+    const view=arena.viewportWidth||arena.width;
+    const fit=Math.max(view/arena.width,Math.min(1.055,view/(distance+220)));
+    if(fitMotion)desiredZoom=Math.min(desiredZoom,fit);
     c.zoom = lerp(c.zoom, desiredZoom, rate);
+    // Never lag behind a rapidly widening pair and leave a fighter off-screen.
+    if(fitMotion)c.zoom=Math.min(c.zoom,fit);
     const halfWidth = (arena.viewportWidth || arena.width) / (2 * c.zoom);
     const impact = game.cinematicImpact;
     const focusX = impact ? midpoint * .82 + impact.x * .18 : midpoint;
     const targetX = clamp(focusX, halfWidth, arena.width - halfWidth);
     c.x = firstFrame ? targetX : lerp(c.x || targetX, targetX, rate);
+    if(fitMotion){
+      const lo=Math.max(halfWidth,Math.max(game.player.x,game.cpu.x)-halfWidth+64);
+      const hi=Math.min(arena.width-halfWidth,Math.min(game.player.x,game.cpu.x)+halfWidth-64);
+      c.x=lo<=hi?clamp(c.x,lo,hi):targetX;
+    }
     const jitter = Math.min(10, game.shake || 0);
     const shiftX = Math.sin(time * .077) * jitter * .37;
     const shiftY = Math.cos(time * .095) * jitter * .25;

@@ -1521,7 +1521,7 @@
 
   <div class="frame">
     <header class="topbar">
-      <div class="build-mark" id="build-mark">NEW MUGEN RISING // V49 SPIRIT LEGACY</div>
+      <div class="build-mark" id="build-mark">NEW MUGEN RISING // V50 FLUID MOTION</div>
       <div class="controller-status-row"><span id="controller-status" aria-live="polite">PS5 CONTROLLER: PRESS A BUTTON</span><span class="online-dot"></span><span id="screen-status">Menu Online</span></div>
     </header>
 
@@ -1759,7 +1759,7 @@
 
   <script src="mugen-cinematics.js?v=49"></script>
   <script src="mugen-visuals-v2.js?v=3&noBubble=1"></script>
-  <script src="mugen-fluid-v3.js?v=3"></script>
+  <script src="mugen-fluid-v3.js?v=50"></script>
   <script src="mugen-user-combat-v46.js?v=47"></script>
   <script src="mugen-combat-v5.js?v=46&spacing=142&contact=46"></script>
   <script src="mugen-spiritgun-v5.js?v=46"></script>
@@ -1767,8 +1767,9 @@
   <script src="mugen-arcade-fx-v47.js?v=47"></script>
   <script src="mugen-spirit-energy-v48.js?v=49"></script>
   <script src="mugen-yusuke-moveset-v49.js?v=49"></script>
+  <script src="mugen-motion-v50.js?v=50"></script>
   <script src="mugen-combo-fx-v9.js?v=1"></script>
-  <script src="mugen-rooftop-v6.js?v=1"></script>
+  <script src="mugen-rooftop-v6.js?v=50"></script>
   <script src="mugen-cinematic-fx-v6.js?v=1"></script>
   <script src="mugen-sfx-v8.js?v=1"></script>
   <script src="yusuke-premium-v6.js?v=2"></script>
@@ -1782,7 +1783,7 @@
   <script src="mugen-yusuke-art-v29.js?v=29&preClean=1&unifiedPalette=30&squareFinish=30&inkV48=1&inkV49=1"></script>
   <script src="mugen-yusuke-palette-v30.js?v=30"></script>
   <script src="mugen-yusuke-reactions-v37.js?v=37"></script>
-  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=45&contactV46=1&arcadeV47=1&spiritV48=1&movesV49=1"></script>
+  <script src="yusuke-exact-reference-v15.js?v=22&walkIdle=16&runDash=20&walk24=22&crouch=18&jump=19&guard=23&dash18=24&dodge=24&lightCombo=25&heavyCombo=26&legacyFix=27&continuity=28&smoothWorld=28&walkFallback=28&artClean=29&warmVisuals=29&preClean=1&uppercut=28&spiritPunch=30&triangleLauncher=31&squareCombo=36&upperRecovery=36&masterAtlas=36&hitReactions=37&triangleCrashFix=43&airGun=45&contactV46=1&arcadeV47=1&spiritV48=1&movesV49=1&motionV50=1"></script>
   <script src="mugen-shotgun-v4.js?v=1"></script>
   <script src="yusuke-motion.js?v=5"></script>
   <script src="dualsense-controller.js?v=21"></script>
@@ -2315,6 +2316,7 @@
             // suddenly changing into a different atlas during the first move.
             await Promise.all([window.MugenExactYusuke.preloadForMatch(),window.MugenUserCombatV46?.preload()]);
             await window.MugenMoves49?.prime();
+            await window.MugenMotion50?.ready;
           } catch (error) {
             exactYusukeAtlas = null;
             console.warn("Uploaded reference artwork could not load; original art fallback remains.",error);
@@ -2810,6 +2812,7 @@
           this.facing = facing;
           this.cpu = cpu;
           this._counter49=0;this._dodgeFlash49=0;this._mazoku49=0;this._pursuit49=0;this._followLaunch49=false;
+          this._motion50Clip=null;this._motion50Time=0;this._motion50Facing=facing;
           this._contactV46 = Boolean(window.MugenUserCombatV46 && !isThorfinnSelected());
           this._contactTravel = 0;
           this.squareQueuedInputs = 0;
@@ -2879,6 +2882,7 @@
 
         setState(nextState) {
           if (this.state === nextState) return;
+          if(!this.cpu&&!isThorfinnSelected())window.MugenMotion50?.start(this,this.state,nextState);
           this.state = nextState;
           this.stateTime = 0;
         }
@@ -2886,6 +2890,7 @@
         setFacing(nextFacing) {
           const normalizedFacing = nextFacing < 0 ? -1 : 1;
           if (normalizedFacing === this.facing) return;
+          if(!this.cpu&&!isThorfinnSelected()&&this.grounded&&["idle","walk","run","crouchWalk"].includes(this.state))window.MugenMotion50?.turn(this,this.facing);
           this.facing = normalizedFacing;
           this.turnTimer = yusukeCombat?.movement?.turnDuration || .085;
         }
@@ -3047,6 +3052,7 @@
           const regenRate = this.cpu ? 7 : yusukeCombat.energyRegen * (instinctive ? instinct.energyRegenBoost : 1);
           this.energy = Math.min(100, this.energy + dt * regenRate);
           this.stateTime += dt;
+          if(!this.cpu&&!isThorfinnSelected())window.MugenMotion50?.tick(this,dt);
           this.turnTimer = Math.max(0, this.turnTimer - dt);
           // Briefly buffer a jump through attack recovery, preserving a
           // retreating jump even if the opponent is swinging.
@@ -3184,6 +3190,7 @@
             this.jumpBuffer = 0;
             this._crossOverActive = false;
             this.vy = movement.jumpVelocity;
+            this._jumpSpeed50=Math.abs(movement.jumpVelocity);
             if(extended49&&this._pursuit49>0){this._pursuit49=0;this._pursuitPose49=.42;}
             const airborneDirection = Number(Boolean(input.right)) - Number(Boolean(input.left));
             if (airborneDirection) this.vx = airborneDirection * movement.airSpeed;
@@ -3324,8 +3331,9 @@
             // Sustained sprint is faster than walk but never overrides R1 burst dash.
             const sprintSpeed = Math.max(movement.groundSpeed + 90,
               Math.min(560, movement.groundSpeed * 1.55));
-            this.vx = direction * (this.grounded
-              ? (sprinting ? sprintSpeed : movement.groundSpeed) : movement.airSpeed);
+            const targetSpeed=direction*(this.grounded?(sprinting?sprintSpeed:movement.groundSpeed):movement.airSpeed);
+            this.vx=!this.cpu&&!isThorfinnSelected()&&this.grounded&&window.MugenMotion50?window.MugenMotion50.velocity(this.vx,targetSpeed,dt):targetSpeed;
+            if(this._motion50Clip==="stopWalk"||this._motion50Clip==="stopRun")this._motion50Clip=null;
             this.setState(this.grounded ? (sprinting ? "run" : "walk") : "jump");
           } else {
             this.vx *= Math.max(0, 1 - dt * (this.grounded ? movement.groundFriction : movement.airFriction));
@@ -3357,8 +3365,9 @@
             // Use a stride calibrated to each speed, not a wall-clock loop
             // that keeps feet cycling against a blocking body or stage wall.
             const travel=Math.abs(this.x-walkStartX);
-            const stride=this.state==="run"?190:
-              this.state==="crouchWalk"?140:240;
+            const newMotion=!this.cpu&&!isThorfinnSelected()&&window.MugenMotion50;
+            const stride=this.state==="run"?(newMotion?280:190):
+              this.state==="crouchWalk"?140:(newMotion?360:240);
             this.gaitPhase=(this.gaitPhase+travel/stride)%1;
             if(this.state==="walk")
               this.walkCycleDistance=(this.walkCycleDistance+travel)%240;
