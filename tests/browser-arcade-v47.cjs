@@ -25,7 +25,7 @@ try{
    const pose=MugenExactYusuke.pose(p,atlas,attacks[clip]?.duration);
    game.render(performance.now());return {source:pose?.source,idx:pose?.index,anchor:p._arcadeVisualAnchor47,fx:MugenArcadeFx47.stats(game)};
  },{clip,t});if(process.env.SCREEN_DIR)await page.screenshot({path:process.env.SCREEN_DIR+"/v47-"+label+".png"});return result;};
- const gun=await fixture("gun",.30,"gun-charge");assert.equal(gun.source,"spirit-gun-v45");assert(gun.anchor);
+ const gun=await fixture("gun",.30,"gun-charge");assert.ok(["spirit-gun-v45","spirit-gun-v48"].includes(gun.source));assert(gun.anchor);
  const air=await fixture("airJab",.13,"air");assert.equal(air.source,"air-combo-v44");
  const visual=await page.evaluate(()=>{
    const {game,arena}=arcade47Probe;game.reset();game.state="play";game.stop();

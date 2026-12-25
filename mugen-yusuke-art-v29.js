@@ -12,13 +12,13 @@
     "movement-v17","movement-v21","movement-v22","movement-v22-generated",
     "movement-v33","launcher-v28","dodge-v24","guard-v23",
     "square-combo-v34","square-combo-v35","triangle-launcher-v31",
-    "spirit-punch-v30"
+    "spirit-punch-v30","movement-v19","jump-landing-v19","air-combo-v44","spirit-gun-v48","spirit-shotgun-v48"
   ]);
   const clamp=x=>Math.max(0,Math.min(255,Math.round(x)));
-  function normalize(data,w,h){
+  function normalize(data,w,h,ink=false){
     const original=new Uint8ClampedArray(data);
     let removedPale=0,removedRed=0,navyAdjusted=0,yellowAdjusted=0;
-    const pale=(r,g,b)=>r>=179&&g>=179&&b>=179&&
+    const pale=(r,g,b)=>r>=(ink?145:179)&&g>=(ink?145:179)&&b>=(ink?145:179)&&
       Math.max(r,g,b)-Math.min(r,g,b)<49;
     const red=(r,g,b)=>r>=155&&r>g*1.74&&r>b*1.74&&
       g<128&&b<138;
@@ -82,7 +82,7 @@
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(img,0,0);
       const pixels=ctx.getImageData(0,0,w,h);
-      const stats=normalize(pixels.data,w,h);
+      const stats=normalize(pixels.data,w,h,["movement-v17","movement-v19","jump-landing-v19","guard-v23","air-combo-v44"].includes(source));
       ctx.putImageData(pixels,0,0);
       cache.set(img,canvas);cache.set(canvas,canvas);
       reports.set(img,stats);reports.set(canvas,stats);

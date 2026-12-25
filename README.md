@@ -1,5 +1,9 @@
 # New Mugen — Browser Fighter
 
+## V48 Spirit Light
+
+Reference-led Spirit Gun and Shotgun sprite presentation, luminous anime effect cels, Circle hold/release and R2+Triangle for the existing fantasy Shotgun. See [the moveset checklist](YUSUKE-MOVESET-V48.md).
+
 ## V47 Arcade Spirit
 
 See [Yusuke arcade presentation V47](YUSUKE-ARCADE-V47.md): 64 original arcade-style effects, restored Spirit Gun and airborne sprite atlases, revised attack presentation and visual-only recovery. Existing combat rules and controls are preserved.

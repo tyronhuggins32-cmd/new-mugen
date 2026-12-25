@@ -88,7 +88,7 @@
   }
   function family(clip){
     if(["crouch","crouchWalk","knockdown"].includes(clip))return "low";
-    if(["jumpRise","jumpFall","landing"].includes(clip))return "air";
+    if(["jumpRise","jumpFall","landing","airJab","airCross","airFinisher"].includes(clip))return "air";
     if(["rush","backdash"].includes(clip))return "dash";
     return "ground";
   }
@@ -112,7 +112,7 @@
       // Maintain one constant .96 body scale across *all* 30 punch poses.
       // Earlier per-family reduction from the opening jab made the final
       // guard frame 187px, recreating the exact shrink reported in the video.
-      base=["square-combo-v35","square-combo-v36"].includes(pose.source)?orig:
+      base=["square-combo-v35","square-combo-v36","air-combo-v44","spirit-gun-v48","spirit-shotgun-v48"].includes(pose.source)?orig:
         kind==="low"||kind==="dash"?orig:
         // Preserve crouch/dash compression while matching ALL standing
         // sources to ~194px even when original atlas art is smaller.

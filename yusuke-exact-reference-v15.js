@@ -667,13 +667,15 @@
   const V44_AIR_SRC="characters/yusuke/yusuke_air_combo_16frames.png";
   const V44_GUN_SRC="characters/yusuke/spirit-gun-sprites.png";
   const V45_GUN_SRC="characters/yusuke/yusuke_spirit_gun_v45_20frames.png";
+  const V48_GUN_SRC="characters/yusuke/yusuke_spirit_gun_v48_20frames.png";
+  const V48_SHOTGUN_SRC="characters/yusuke/yusuke_spirit_shotgun_v48_12frames.png";
   const V44_AIR_FALLBACK_SRC="characters/yusuke/yusuke-combat-expansion.png";
   const V44_AIR_CLIPS={airJab:[0,1,2,3,4,5],airCross:[6,7,8,9],airFinisher:[10,11,12,13,14,15]};
   const V44_GUN_FRAMES=[{"x":69,"y":42,"w":131,"h":193,"ax":65},{"x":315,"y":44,"w":133,"h":191,"ax":67},{"x":581,"y":44,"w":129,"h":191,"ax":65},{"x":822,"y":43,"w":143,"h":192,"ax":72},{"x":1061,"y":52,"w":153,"h":184,"ax":77},{"x":1289,"y":57,"w":164,"h":181,"ax":82},{"x":45,"y":293,"w":162,"h":181,"ax":80},{"x":280,"y":295,"w":163,"h":181,"ax":80},{"x":546,"y":296,"w":176,"h":180,"ax":81},{"x":780,"y":296,"w":181,"h":180,"ax":82},{"x":1012,"y":295,"w":182,"h":181,"ax":82},{"x":1249,"y":291,"w":182,"h":185,"ax":82},{"x":259,"y":769,"w":179,"h":174,"ax":100},{"x":497,"y":772,"w":163,"h":173,"ax":95},{"x":757,"y":778,"w":128,"h":182,"ax":68},{"x":1002,"y":775,"w":130,"h":188,"ax":68},{"x":1238,"y":776,"w":130,"h":188,"ax":69}];
   const V44_GUN_KEYS=[{"frame":0,"at":0},{"frame":1,"at":0.08},{"frame":2,"at":0.16},{"frame":3,"at":0.24},{"frame":4,"at":0.32},{"frame":5,"at":0.4},{"frame":7,"at":0.49},{"frame":9,"at":0.58},{"frame":11,"at":0.66},{"frame":12,"at":0.74},{"frame":13,"at":0.82},{"frame":14,"at":0.89},{"frame":15,"at":0.95},{"frame":16,"at":0.985}];
   const V44_AIR_FALLBACK_FRAMES=[{"x":105,"y":46,"w":173,"h":193,"ax":85},{"x":474,"y":50,"w":204,"h":189,"ax":78},{"x":880,"y":83,"w":159,"h":156,"ax":80},{"x":1263,"y":32,"w":162,"h":207,"ax":83},{"x":84,"y":331,"w":215,"h":164,"ax":129},{"x":453,"y":345,"w":245,"h":150,"ax":125},{"x":903,"y":288,"w":113,"h":207,"ax":55},{"x":1233,"y":331,"w":222,"h":164,"ax":80},{"x":93,"y":557,"w":197,"h":194,"ax":98},{"x":475,"y":548,"w":202,"h":203,"ax":101},{"x":888,"y":593,"w":143,"h":158,"ax":70},{"x":1225,"y":552,"w":238,"h":199,"ax":79}];
   const V44_AIR_FALLBACK_CLIPS={airJab:[6,0,1,6],airCross:[6,0,1,6],airFinisher:[6,7,7,6]};
-  let v44Air=null,v44Gun=null,v45Gun=null,v44AirFallback=null,v44Requested=false;
+  let v44Air=null,v44Gun=null,v45Gun=null,v48Gun=null,v48Shotgun=null,v44AirFallback=null,v44Requested=false;
   function loadV44(){
     if(v44Requested||typeof root.Image!=="function")return;
     v44Requested=true;
@@ -683,9 +685,21 @@
     load(V44_AIR_SRC,1024,1024,img=>{v44Air=img;});
     load(V44_GUN_SRC,1536,1024,img=>{v44Gun=img;});
     load(V45_GUN_SRC,1280,1024,img=>{v45Gun=img;});
+    load(V48_GUN_SRC,1600,1024,img=>{v48Gun=img;});
+    load(V48_SHOTGUN_SRC,1280,768,img=>{v48Shotgun=img;});
     load(V44_AIR_FALLBACK_SRC,1536,768,img=>{v44AirFallback=img;});
   }
   function v44Pose(clip,p,fighter){
+    if(clip==="gun"&&v48Gun){
+      const keys=[0,.05,.10,.15,.20,.25,.31,.37,.43,.49,.55,.60,.65,.70,.75,.80,.85,.90,.95,.985];
+      let index=0;for(let k=0;k<keys.length;k++)if(p>=keys[k])index=k;
+      return {image:v48Gun,frame:{x:index%5*320,y:Math.floor(index/5)*256,w:320,h:256,ax:160,key:index},index,clip,scale:.90,source:"spirit-gun-v48",part:"spirit-gun-v48",progress:p,frameCount:20};
+    }
+    if(clip==="shotgun"&&v48Shotgun){
+      const keys=[0,.06,.12,.17,.26,.34,.43,.55,.72,.80,.90,.96];
+      let index=0;for(let k=0;k<keys.length;k++)if(p>=keys[k])index=k;
+      return {image:v48Shotgun,frame:{x:index%4*320,y:Math.floor(index/4)*256,w:320,h:256,ax:160,key:index},index,clip,scale:.90,source:"spirit-shotgun-v48",part:"spirit-shotgun-v48",progress:p,frameCount:12};
+    }
     if(clip==="gun"&&v45Gun){
       const keys=[0,.045,.09,.14,.20,.26,.32,.38,.43,.48,.53,.58,.62,.66,.70,.75,.80,.86,.92,.97];
       let index=0;for(let k=0;k<keys.length;k++)if(p>=keys[k])index=k;
@@ -873,7 +887,7 @@
     if((clip==="heavy" || clip==="spiritPunch") && fighter.grounded)
       loadV30SpiritPunch();
     if(clip==="upper" && fighter.grounded)loadV28Uppercut();
-    if(clip==="gun"||V44_AIR_CLIPS[clip])loadV44();
+    if(clip==="gun"||clip==="shotgun"||V44_AIR_CLIPS[clip])loadV44();
     const expanded=root.MugenUserCombatV46?.pose(fighter,clip,progress)||v44Pose(clip,progress,fighter)||v39TrianglePose(clip,progress,fighter)||
       v32SquarePose(clip,progress,fighter)||
       v31TriangleLauncherPose(clip,progress,fighter)||
@@ -956,6 +970,13 @@
     const dy=beforeY+(worldY-beforeY)*blend+bob+
       (userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
     fighter._arcadeVisualAnchor47=null;
+    if(clip==="gun"&&selected.source==="spirit-gun-v48"&&selected.index>=4&&selected.index<=15){
+      const shifts=[-4,-2,0,0,1,1,0,0,-1,-4,-6,-2];
+      fighter._arcadeVisualAnchor47={clip,x:dx+face*(102+shifts[selected.index-4])*renderScale,y:dy-175*renderScale};
+    }
+    if(clip==="shotgun"&&selected.source==="spirit-shotgun-v48"&&selected.index>=5&&selected.index<=8){
+      fighter._arcadeVisualAnchor47={clip,x:dx+face*94*renderScale,y:dy-166*renderScale};
+    }
     if(clip==="gun" && selected.source==="spirit-gun-v45" && selected.index>=3 && selected.index<=15){
       // Cosmetic only. Existing spell origin, reach and input are untouched.
       const tips=[[74,-158],[80,-153],[86,-153],[87,-152],[88,-153],[86,-152],[82,-152],[83,-152],[82,-153],[82,-153],[82,-153],[64,-147],[69,-146]];
@@ -993,6 +1014,8 @@
     loadV26Heavy();
     loadV39Triangle();
     loadV28Uppercut();
+    loadV30SpiritPunch();
+    loadV31TriangleLauncher();
     loadV18Crouch();
     loadV19Jump();
     loadV23Guard();
@@ -1001,11 +1024,11 @@
     const essential=[
       V17_IDLE_SRC,V17_BACK_TURN_SRC,V17_WALK_SRC,V17_RUN_DASH_SRC,
       V33_WALK_SRC,V22_WALK_SRC,V24_DASH_SRC,V25_LIGHT_COMBO_SRC,V26_HEAVY_SRC,
-      V28_UPPERCUT_SRC,V39_HEAVY_SRC,V39_UPPER_SRC,
+      V28_UPPERCUT_SRC,V39_HEAVY_SRC,V39_UPPER_SRC,V30_SPIRIT_PUNCH_SRC,V31_TRIANGLE_LAUNCHER_SRC,
       V32_COMBO_SRC,V32_UPPER_SRC,V34_MASTER_SRC,
       V35_MASTER_SRC,V36_MASTER_SRC,
       V18_CROUCH_SRC,V19_JUMP_SRC,V23_GUARD_SRC,
-      V24_DODGE_SRC,V44_GUN_SRC,V44_AIR_FALLBACK_SRC,V44_AIR_SRC,V45_GUN_SRC
+      V24_DODGE_SRC,V44_GUN_SRC,V44_AIR_FALLBACK_SRC,V44_AIR_SRC,V45_GUN_SRC,V48_GUN_SRC,V48_SHOTGUN_SRC
     ];
     return Promise.all(essential.map(src=>new Promise(resolve=>{
       const image=new root.Image();
@@ -1052,12 +1075,16 @@
       heavyV39 ||= direct(V39_HEAVY_SRC);
       uppercutV39 ||= direct(V39_UPPER_SRC);
       launcherV28 ||= cleaned(V28_UPPERCUT_SRC,"launcher-v28");
+      spiritPunchV30 ||= direct(V30_SPIRIT_PUNCH_SRC);
+      triangleLauncherV31 ||= direct(V31_TRIANGLE_LAUNCHER_SRC);
       guardV23 ||= cleaned(V23_GUARD_SRC,"guard-v23");
       jumpV19 ||= direct(V19_JUMP_SRC);
       dodgeV24 ||= cleaned(V24_DODGE_SRC,"dodge-v24");
       const v44Valid=(src,w,h)=>{const im=direct(src);return im&&(im.naturalWidth||im.width)===w&&(im.naturalHeight||im.height)===h?im:null;};
       v44Gun ||= v44Valid(V44_GUN_SRC,1536,1024);
       v45Gun ||= v44Valid(V45_GUN_SRC,1280,1024);
+      v48Gun ||= v44Valid(V48_GUN_SRC,1600,1024);
+      v48Shotgun ||= v44Valid(V48_SHOTGUN_SRC,1280,768);
       v44Air ||= v44Valid(V44_AIR_SRC,1024,1024);
       v44AirFallback ||= v44Valid(V44_AIR_FALLBACK_SRC,1536,768);
       // All 13 textures are now chosen and stable before user input starts.
@@ -1079,7 +1106,7 @@
         [launcherV28,"launcher-v28"],
         [guardV23,"guard-v23"],[jumpV19,"movement-v19"],
         [dodgeV24,"dodge-v24"],[v44Gun,"spirit-gun-v44"],
-        [v44Air,"air-combo-v44"],[v44AirFallback,"air-combo-fallback-v44"],[v45Gun,"spirit-gun-v45"]
+        [v44Air,"air-combo-v44"],[v44AirFallback,"air-combo-fallback-v44"],[v45Gun,"spirit-gun-v45"],[v48Gun,"spirit-gun-v48"],[v48Shotgun,"spirit-shotgun-v48"]
       ];
       for(const [img,source] of images)if(img){
         const clean=root.MugenYusukeArtV29?.prepare(img,source)||img;
