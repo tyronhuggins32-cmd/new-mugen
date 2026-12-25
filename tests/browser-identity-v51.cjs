@@ -1,0 +1,32 @@
+const fs=require("node:fs"),assert=require("node:assert/strict"),{chromium}=require("playwright");
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined,args:["--no-sandbox"]});
+try{
+ const page=await browser.newPage(process.env.MOBILE?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2,screen:{width:844,height:390}}:{viewport:{width:1120,height:700}});
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const html=fs.readFileSync("game-build-0009.html","utf8").replace("      function beginFight() {","      window.probe49={get game(){return arcadeGame;},get atlas(){return exactYusukeAtlas;},arena,get attacks(){return attackData}};\n      function beginFight() {");
+ await page.route("**/game-build-0009.html*",r=>r.fulfill({body:html,contentType:"text/html"}));
+ await page.goto("http://127.0.0.1:8000/");await page.locator('button.menu-item[data-mode="arcade"]').click();await page.locator("#choose-character").click();
+ await page.waitForFunction(()=>probe49?.game?.state==="play"&&window.MugenSpiritEnergy48?.artReady(),null,{timeout:90000});
+ assert(await page.evaluate(()=>MugenMoves49.ready));assert(await page.evaluate(()=>MugenIdentity51.ready));
+ const reset=()=>page.evaluate(()=>{const g=probe49.game,a=probe49.arena;g.reset();g.state="play";g.player.x=a.left+420;g.player.prevX=g.player.x;g.cpu.x=a.left+1050;g.cpu.prevX=g.cpu.x;g.cpu.update=()=>{};g.player.energy=100;g.player.facing=1;document.querySelector("#round-banner").classList.remove("show");});
+ const check=async(move)=>{await page.waitForFunction(m=>probe49.game.player.currentAttack()===m,move,{timeout:5000});const source=await page.evaluate(()=>{const p=probe49.game.player;return MugenExactYusuke.pose(p,probe49.atlas,probe49.attacks[p.currentAttack()].duration)?.source});assert.equal(source,"moveset-v49");console.log(move,source);};
+ const screenshot=async(label)=>{if(process.env.SCREEN_DIR)await page.screenshot({path:process.env.SCREEN_DIR+"/moves49-"+label+".png"});};
+ const chord=async(a,b)=>{await page.keyboard.down(a);await page.waitForTimeout(45);await page.keyboard.press(b);await page.waitForTimeout(55);await page.keyboard.up(a);};
+ await reset();assert.equal(await page.evaluate(()=>probe49.game.player.maxHealth),5000);
+ await chord("s","j");await check("sweep");await page.waitForTimeout(240);await screenshot("sweep");
+ await reset();await chord("e","j");await check("rushPunch");
+ await reset();await chord("e","k");await check("rushKick");
+ await reset();await page.evaluate(()=>{let p=probe49.game.player;p.state="dash";p.dashTimer=.2;p.dashElapsed=.05;if(!MugenMoves49.evade(p))throw Error("dodge fixture");});
+ await page.keyboard.press("j");await check("counter");
+ await reset();await page.keyboard.press("w");await page.waitForTimeout(160);await page.keyboard.press("k");await check("airHeavy");await page.waitForTimeout(130);await screenshot("air-heavy");
+ await reset();await page.keyboard.press("w");await page.waitForTimeout(160);await chord("s","k");await check("airSlam");
+ await reset();await page.keyboard.press("w");await page.waitForTimeout(220);await page.keyboard.press("l");await check("airGun");await page.waitForTimeout(220);await screenshot("air-gun");await page.waitForFunction(()=>probe49.game.projectiles.some(q=>q.owner===probe49.game.player),null,{timeout:5000});
+ await reset();await page.evaluate(()=>{probe49.game.player._pursuit49=.6;});await page.keyboard.press("w");await page.waitForFunction(()=>probe49.game.player._pursuitPose49>0);console.log("pursuit jump");
+ await reset();await page.keyboard.down("u");await page.keyboard.down("i");await check("awaken");await page.keyboard.up("i");await page.keyboard.up("u");await page.waitForFunction(()=>probe49.game.player._mazoku49>0,null,{timeout:5000});await screenshot("mazoku");await page.evaluate(()=>{probe49.game.player.energy=100;});await page.keyboard.press("u");await page.waitForFunction(()=>probe49.game.superSequence?.demon===true,null,{timeout:5000});await page.waitForTimeout(1050);await screenshot("demon-max");
+ await page.waitForFunction(()=>!probe49.game.superSequence,null,{timeout:6000});assert.equal(await page.evaluate(()=>probe49.game.player._mazoku49),0);
+ const audit=await page.evaluate(()=>{const {game,atlas,arena,attacks}=probe49;game.stop();const p=game.player,c=document.createElement("canvas");c.width=1440;c.height=880;const ctx=c.getContext("2d");ctx.fillStyle="#202d40";ctx.fillRect(0,0,c.width,c.height);const names=MugenMoves49.ids;for(let i=0;i<names.length;i++){const move=names[i];p.state=move==="super"?"super":move==="pursuit"?"jump":"attack-"+move;p._pursuitPose49=move==="pursuit"?.20:0;p._superPose49=.55;p.stateTime=(attacks[move]?.duration||.45)*.52;p.x=p.prevX=i%4*360+175;p.y=p.prevY=arena.floor-(move.startsWith("air")||move==="pursuit"?80:0);p.vy=-160;p._exactPreviousClip=null;p._exactLastAttackPose=null;p.hitstun=0;
+ ctx.save();ctx.translate(0,Math.floor(i/4)*293+246-p.y);MugenExactYusuke.draw(p,ctx,performance.now()+i*50,1,atlas,attacks[move]?.duration);ctx.restore();ctx.font="20px monospace";ctx.fillStyle="#d6edff";ctx.fillText(move,i%4*360+16,Math.floor(i/4)*293+275);}
+ return c.toDataURL("image/png");});if(process.env.SCREEN_DIR)fs.writeFileSync(process.env.SCREEN_DIR+"/moves49-audit.png",Buffer.from(audit.split(",")[1],"base64"));
+ const result=await page.evaluate(()=>MugenIdentity51.stats());console.log(result);assert(result.frames>=470);assert(result.hits>0);assert.equal(result.misses,0,"unexpected legacy sprite path");
+ assert.deepEqual(errors,[]);console.log("PASS reference-locked sprites, 5000 HP and existing moves; controlled dodge/pursuit setup.");
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

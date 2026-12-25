@@ -483,3 +483,6 @@ The Yusuke move-family checklist is now integrated with contextual controls, 12 
 
 ### V50 — Fluid Motion
 207 movement/transition slots, alpha-aware in-betweens, faster pose transitions and a short velocity ramp. The camera keeps both fighters visible. See [V50 motion notes](YUSUKE-MOTION-V50.md).
+
+### V51 — Reference Lock
+Directly uses the provided reference for Yusuke's neutral stance and a unified visual library for active character sprites. See [V51 identity notes](YUSUKE-IDENTITY-V51.md).

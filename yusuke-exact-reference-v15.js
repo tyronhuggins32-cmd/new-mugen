@@ -929,19 +929,20 @@
     const selected=pose(fighter,atlas,attackDuration);
     if(!selected||!ctx?.drawImage)return false;
     const {image,frame,scale,clip,progress}=selected;
+    const identity=root.MugenIdentity51?.lock(selected,fighter);
     // All drawing and alpha measurement must use THE SAME cleaned, canonical
     // pixels. Previously dimensions were measured on a raw texture while
     // the player was rendered from a different recolored alpha mask.
     const userArt=selected.source?.startsWith("user-combat-v46-");
     const movement50=selected.source==="movement-v50";
-    const art=userArt||movement50?image:root.MugenYusukeArtV29?.prepare(image,selected.source)||image;
-    const canonical=userArt||movement50?image:root.MugenYusukePaletteV30?.prepare(art)||art;
+    const art=identity?identity.image:userArt||movement50?image:root.MugenYusukeArtV29?.prepare(image,selected.source)||image;
+    const canonical=identity?identity.image:userArt||movement50?image:root.MugenYusukePaletteV30?.prepare(art)||art;
     const director=root.MugenYusukeAnimationV28;
-    const measured=movement50?null:director?.resolve(canonical===image?selected:
+    const measured=identity||movement50?null:director?.resolve(canonical===image?selected:
       {...selected,image:canonical});
     const continuity=director?.stabilize?.(fighter,selected,measured,time)
       ||measured;
-    const renderScale=userArt?scale:continuity?.measured?continuity.scale:scale;
+    const renderScale=identity?identity.scale:userArt?scale:continuity?.measured?continuity.scale:scale;
     const face=(selected.renderFacing??fighter.facing)<0?-1:1;
     const t=Math.max(0,Number(fighter.stateTime)||0);
     const fwd=(Number(fighter.vx)||0)*face;
@@ -952,7 +953,7 @@
       Math.sin(Math.PI*progress)*Math.min(6,Math.max(0,20*progress)):0;
     // V21 cels already contain the head/hip rise of a planted heel-toe gait.
     // Do not add a second synthetic bob that makes the feet skate.
-    const bob=movement50?0:["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?0:idle?
+    const bob=identity||movement50?0:["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?0:idle?
       Math.sin((time||0)*.005)*.7:clip==="forward"||clip==="retreat"?
       Math.sin(t*15)*1.15:0;
     const tilt=clip==="knockback" ? -.09 :
@@ -974,7 +975,7 @@
     const legacyOffset=selected.source==="movement-v17"?12*scale:
       ["movement-v21","movement-v22","movement-v22-generated","movement-v33"].includes(selected.source)?8*scale:0;
     const dy=beforeY+(worldY-beforeY)*blend+bob+
-      (movement50?selected.footOffset:userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
+      (identity?0:movement50?selected.footOffset:userArt?0:continuity?.measured?continuity.footOffset:legacyOffset);
     fighter._arcadeVisualAnchor47=null;
     if(clip==="gun"&&selected.source==="spirit-gun-v48"&&selected.index>=4&&selected.index<=15){
       const shifts=[-4,-2,0,0,1,1,0,0,-1,-4,-6,-2];
@@ -991,6 +992,9 @@
       const [handX,handY]=tips[selected.index-3];
       fighter._arcadeVisualAnchor47={clip,x:dx+face*handX*renderScale,y:dy+handY*renderScale};
     }
+    if(identity?.tip&&fighter._arcadeVisualAnchor47&&["gun","airGun","shotgun","super"].includes(clip)){
+      fighter._arcadeVisualAnchor47={clip,x:dx+face*identity.tip[0]*renderScale,y:dy+identity.tip[1]*renderScale};
+    }
     ctx.save();
     ctx.translate(dx,dy);
     ctx.scale(face,1);
@@ -1001,10 +1005,11 @@
     if("imageSmoothingQuality" in ctx && ctx.imageSmoothingEnabled)ctx.imageSmoothingQuality="high";
     // This is the ONLY full-body draw. No double sprite, tint overlay or
     // blurred in-between: every costume pixel is from the locked idle palette.
-    const altered=fighter._mazoku49>0?root.MugenMoves49?.demonCel(canonical,frame):null;
-    ctx.drawImage(altered||canonical,altered?0:frame.x,altered?0:frame.y,frame.w,frame.h,
-      -frame.ax*renderScale,-frame.h*renderScale,
-      frame.w*renderScale,frame.h*renderScale);
+    const bodyFrame=identity?.frame||frame;
+    const altered=fighter._mazoku49>0?root.MugenMoves49?.demonCel(canonical,bodyFrame):null;
+    ctx.drawImage(altered||canonical,altered?0:bodyFrame.x,altered?0:bodyFrame.y,bodyFrame.w,bodyFrame.h,
+      -bodyFrame.ax*renderScale,-bodyFrame.h*renderScale,
+      bodyFrame.w*renderScale,bodyFrame.h*renderScale);
     ctx.restore();
     return true;
   }

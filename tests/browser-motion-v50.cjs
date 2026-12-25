@@ -26,6 +26,7 @@ try{
  await page.evaluate(()=>{const {game:g,arena:a}=probe50;g.player.x=g.player.prevX=a.left+4;g.cpu.x=g.cpu.prevX=a.right-4;g.player.vx=0;g.cpu.vx=0;});
  await page.waitForTimeout(400);const cam=await page.evaluate(()=>{const {game:g,arena:a}=probe50;const {cameraX,zoom}=MugenFluid.getStats(g);return {zoom,left:(g.player.x-cameraX)*zoom+a.viewportWidth/2,right:(g.cpu.x-cameraX)*zoom+a.viewportWidth/2,view:a.viewportWidth};});
  assert(cam.left>=0&&cam.right<=cam.view,"camera lost a fighter "+JSON.stringify(cam));await snap("wide");
+ const identity=await page.evaluate(()=>window.MugenIdentity51?.stats());if(identity){console.log("identity coverage",identity);assert.equal(identity.misses,0);}
  assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
  // Render every motion clip in the active canvas renderer at three phases.
  const audit=await page.evaluate(()=>{const {game:g,atlas,arena,attacks}=probe50;g.stop();const p=g.player,c=document.createElement("canvas");c.width=1200;c.height=1320;const ctx=c.getContext("2d");ctx.fillStyle="#223044";ctx.fillRect(0,0,c.width,c.height);const groups=Object.keys(MugenMotion50.meta);
